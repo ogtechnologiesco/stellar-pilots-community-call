@@ -276,12 +276,20 @@ submitBtn.addEventListener("click", async () => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) {
+      if (res.status === 401)
+        throw new Error("session expired — log out and back in with Discord, then resubmit");
+      if (res.status === 403)
+        throw new Error("your Discord account doesn’t have the Pilot role on the Stellar Dev server");
+      throw new Error(`server error (${res.status})`);
+    }
     statusEl.textContent = "Submitted — see you on the call. ✦";
     showSummary(payload.summary);
-  } catch {
-    statusEl.textContent =
-      "Couldn’t reach the server — copy your response below and paste it in #pilots-only.";
+  } catch (err) {
+    const reason = err instanceof Error && err.message && !/fetch|network/i.test(err.message)
+      ? err.message
+      : "network failure — check your connection";
+    statusEl.textContent = `Couldn’t submit (${reason}). Copy your response below and paste it in #pilots-only.`;
     showSummary(payload.summary);
   } finally {
     submitBtn.removeAttribute("disabled");
