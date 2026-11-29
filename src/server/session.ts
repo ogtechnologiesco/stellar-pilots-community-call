@@ -70,5 +70,11 @@ export function isAuthorized(s: Session | null): boolean {
 
 export const randomToken = () => randomBytes(16).toString("hex");
 
-export const safeReturn = (p: string | null) =>
-  p && p.startsWith("/") && !p.startsWith("//") ? p : "/";
+export const safeReturn = (p: string | null, origin: string) => {
+  try {
+    const u = new URL(p ?? "/", origin);
+    return u.origin === origin ? u.pathname + u.search : "/";
+  } catch {
+    return "/";
+  }
+};

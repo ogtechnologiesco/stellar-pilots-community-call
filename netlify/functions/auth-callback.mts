@@ -19,6 +19,7 @@ export default async (req: Request) => {
   const stateCookie = cookie.match(/pcc_oauth_state=([^;]+)/)?.[1];
   const returnTo = safeReturn(
     decodeURIComponent(cookie.match(/pcc_return=([^;]+)/)?.[1] ?? "/"),
+    url.origin,
   );
 
   if (!code || !state || !stateCookie || state !== stateCookie) {

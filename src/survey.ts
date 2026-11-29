@@ -31,7 +31,8 @@ getSessionUser().then((u) => {
   document.documentElement.dataset.auth = "ok";
   authSlot.innerHTML = authChipHtml(me);
   const nameInput = document.getElementById("f-name") as HTMLInputElement;
-  if (!nameInput.value) nameInput.value = me.username;
+  nameInput.value = me.username;
+  nameInput.readOnly = true;
 });
 
 const nav = document.getElementById("nav")!;

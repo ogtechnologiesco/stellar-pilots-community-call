@@ -8,7 +8,7 @@ export default async (req: Request) => {
   }
   const url = new URL(req.url);
   const secure = url.protocol === "https:";
-  const returnTo = safeReturn(url.searchParams.get("return"));
+  const returnTo = safeReturn(url.searchParams.get("return"), url.origin);
   const state = randomToken();
   const redirectUri = `${url.origin}/api/auth/callback`;
 
