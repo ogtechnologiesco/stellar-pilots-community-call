@@ -93,7 +93,7 @@ async function load() {
       gate.hidden = false;
       const u = await getSessionUser();
       gateError.textContent = u?.pilot === false
-        ? "Your account doesn't have the Pilot role in the Stellar Dev Discord."
+        ? "Your wallet isn't linked to a Pilot membership — check stroopies.org."
         : "";
       return;
     }

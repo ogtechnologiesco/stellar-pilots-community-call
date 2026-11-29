@@ -29,11 +29,20 @@
   color: var(--gold);
 }
 
-/* heat cells: --p sets intensity */
+/* heat cells: --p (0-100) sets gold overlay intensity via ::before opacity —
+   deliberately avoids color-mix()/calc() which older Safari drops entirely */
 .cell--heat {
   cursor: default;
-  background: color-mix(in srgb, var(--gold) calc(var(--p, 0) * 1%), var(--surface));
-  border-color: color-mix(in srgb, var(--gold) calc(var(--p, 0) * 1%), var(--border));
+  position: relative;
+}
+
+.cell--heat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  opacity: calc(var(--p, 0) / 100);
+  pointer-events: none;
 }
 
 .best {
