@@ -821,13 +821,6 @@ body {
   background: rgba(88, 101, 242, 0.15);
 }
 
-.gate__or {
-  font-family: var(--mono-font);
-  font-size: 0.8rem;
-  color: var(--ink-dim);
-  margin: 1.75rem 0;
-}
-
 /* ---------- Survey auth gate ---------- */
 
 html[data-auth="pending"] main {

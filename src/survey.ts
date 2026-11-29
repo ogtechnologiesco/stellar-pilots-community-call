@@ -281,7 +281,7 @@ submitBtn.addEventListener("click", async () => {
     showSummary(payload.summary);
   } catch {
     statusEl.textContent =
-      "Couldn’t reach the server — copy your response below and paste it in #verified-panel.";
+      "Couldn’t reach the server — copy your response below and paste it in #pilots-only.";
     showSummary(payload.summary);
   } finally {
     submitBtn.removeAttribute("disabled");
@@ -294,7 +294,7 @@ copyBtn.addEventListener("click", async () => {
 
   try {
     await navigator.clipboard.writeText(summary);
-    statusEl.textContent = "Copied — paste it in #verified-panel.";
+    statusEl.textContent = "Copied — paste it in #pilots-only.";
   } catch {
     outputEl.select();
     statusEl.textContent =

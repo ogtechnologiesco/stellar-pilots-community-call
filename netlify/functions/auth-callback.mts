@@ -4,7 +4,11 @@ import {
   hasRole,
   inGuild,
 } from "../../src/server/discord";
-import { sessionCookie, signSession } from "../../src/server/session";
+import {
+  safeReturn,
+  sessionCookie,
+  signSession,
+} from "../../src/server/session";
 
 export default async (req: Request) => {
   const url = new URL(req.url);
@@ -13,8 +17,8 @@ export default async (req: Request) => {
   const state = url.searchParams.get("state");
   const cookie = req.headers.get("cookie") ?? "";
   const stateCookie = cookie.match(/pcc_oauth_state=([^;]+)/)?.[1];
-  const returnTo = decodeURIComponent(
-    cookie.match(/pcc_return=([^;]+)/)?.[1] ?? "/",
+  const returnTo = safeReturn(
+    decodeURIComponent(cookie.match(/pcc_return=([^;]+)/)?.[1] ?? "/"),
   );
 
   if (!code || !state || !stateCookie || state !== stateCookie) {

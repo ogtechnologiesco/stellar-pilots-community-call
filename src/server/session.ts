@@ -17,6 +17,7 @@ export function signSession(
   s: Omit<Session, "exp">,
   ttlSec = 60 * 60 * 24 * 7,
 ): string {
+  if (!secret()) throw new Error("SESSION_SECRET not set");
   const payload = b64u(
     JSON.stringify({ ...s, exp: Math.floor(Date.now() / 1000) + ttlSec }),
   );

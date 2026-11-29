@@ -15,7 +15,6 @@ window.addEventListener(
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const HOURS = 24;
-const KEY_STORE = "pcc-results-key";
 const viewerTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 interface ResponseDoc {
@@ -35,22 +34,9 @@ interface ResponseDoc {
 
 const gate = document.getElementById("gate")!;
 const content = document.getElementById("content")!;
-const keyInput = document.getElementById("key-input") as HTMLInputElement;
 const gateError = document.getElementById("gate-error")!;
 
-let key =
-  new URLSearchParams(location.search).get("key") ??
-  location.hash.match(/key=([^&]+)/)?.[1] ??
-  localStorage.getItem(KEY_STORE) ??
-  "";
-
-document.getElementById("key-submit")!.addEventListener("click", () => {
-  key = keyInput.value.trim();
-  load();
-});
-
-if (key) localStorage.setItem(KEY_STORE, key);
-// Always try loading — a Discord session cookie may authorize on its own.
+// The session cookie is the only credential — try loading right away.
 load();
 
 /* ---------- Timezone helpers ---------- */
@@ -104,24 +90,17 @@ let displayTz = viewerTz;
 async function load() {
   gateError.textContent = "";
   try {
-    const res = await fetch("/api/responses", {
-      headers: { "x-results-key": key },
-    });
+    const res = await fetch("/api/responses");
     if (res.status === 401) {
       gate.hidden = false;
       const u = await getSessionUser();
-      gateError.textContent =
-        u?.pilot === false
-          ? "Your account doesn't have the Pilot role in the Stellar Dev Discord."
-          : key
-            ? "Wrong key — try again."
-            : "";
-      localStorage.removeItem(KEY_STORE);
+      gateError.textContent = u?.pilot === false
+        ? "Your account doesn't have the Pilot role in the Stellar Dev Discord."
+        : "";
       return;
     }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     docs = await res.json();
-    localStorage.setItem(KEY_STORE, key);
     gate.hidden = true;
     content.hidden = false;
     render();

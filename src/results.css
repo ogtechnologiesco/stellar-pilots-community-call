@@ -4,18 +4,6 @@
   max-width: 560px;
 }
 
-.gate__row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-  align-items: center;
-}
-
-.gate__row .field__input {
-  flex: 1;
-  min-width: 220px;
-}
-
 .gate__error {
   margin-top: 1rem;
   color: #ff5c7a;

@@ -1,5 +1,6 @@
 import type { Context } from "@netlify/functions";
 import { MongoClient } from "mongodb";
+import { timingSafeEqual } from "crypto";
 import { getSession, isAuthorized } from "../../src/server/session";
 
 const uri = process.env.MONGODB_URI;
@@ -21,7 +22,13 @@ export default async (req: Request, _context: Context) => {
     const key = req.headers.get("x-results-key");
     const session = getSession(req);
     const keyOk =
-      !!process.env.RESULTS_KEY && key === process.env.RESULTS_KEY;
+      !!process.env.RESULTS_KEY &&
+      !!key &&
+      key.length === process.env.RESULTS_KEY.length &&
+      timingSafeEqual(
+        Buffer.from(key),
+        Buffer.from(process.env.RESULTS_KEY),
+      );
     const sessionOk = isAuthorized(session);
     if (!keyOk && !sessionOk) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -34,7 +41,18 @@ export default async (req: Request, _context: Context) => {
       const docs = await client
         .db("pilots_community_call")
         .collection("survey_responses")
-        .find({}, { projection: { _id: 0 } })
+        .find(
+          {},
+          {
+            projection: {
+              _id: 0,
+              handle: 0,
+              discord_id: 0,
+              discord_username: 0,
+              summary: 0,
+            },
+          },
+        )
         .sort({ createdAt: -1 })
         .limit(500)
         .toArray();
@@ -105,10 +123,15 @@ export default async (req: Request, _context: Context) => {
 
   try {
     const client = await getClient();
+    // One response per Discord user — resubmitting updates the previous one
     await client
       .db("pilots_community_call")
       .collection("survey_responses")
-      .insertOne(doc);
+      .updateOne(
+        { discord_id: doc.discord_id },
+        { $set: doc },
+        { upsert: true },
+      );
     return new Response(JSON.stringify({ ok: true }), {
       status: 201,
       headers: { "content-type": "application/json" },

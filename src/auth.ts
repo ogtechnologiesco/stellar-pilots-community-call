@@ -32,8 +32,11 @@ export function avatarUrl(u: DiscordUser) {
     : "https://cdn.discordapp.com/embed/avatars/0.png";
 }
 
+const escHtml = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 export function authChipHtml(u: DiscordUser) {
-  const name = u.global_name || u.username;
+  const name = escHtml(u.global_name || u.username);
   const badge =
     u.pilot === true
       ? '<span class="auth-chip__badge auth-chip__badge--pilot">PILOT</span>'
