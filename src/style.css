@@ -481,7 +481,7 @@ body {
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: 1.5rem;
 }
 
@@ -747,6 +747,150 @@ body {
   transform: translateY(0);
 }
 
+/* ---------- Discord auth ---------- */
+
+.auth-slot {
+  margin-bottom: 2.5rem;
+}
+
+.auth-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--mono-font);
+  font-size: 0.85rem;
+  padding: 0.45rem 0.85rem;
+  border: 2px solid var(--border);
+  background: var(--surface);
+}
+
+.auth-chip img {
+  image-rendering: pixelated;
+}
+
+.auth-chip__badge {
+  font-family: var(--pixel-font);
+  font-size: 0.45rem;
+  color: var(--bg);
+  background: var(--cyan);
+  padding: 0.3rem 0.45rem;
+}
+
+.auth-chip__badge--pilot {
+  background: var(--gold);
+}
+
+.auth-chip__logout {
+  font-family: var(--mono-font);
+  font-size: 0.75rem;
+  color: var(--ink-dim);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.auth-chip__logout:hover {
+  color: #ff5c7a;
+}
+
+.nav-auth {
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav-auth .auth-chip {
+  font-size: 0.78rem;
+  padding: 0.3rem 0.6rem;
+  white-space: nowrap;
+}
+
+.nav-auth .chip {
+  font-size: 0.7rem;
+  padding: 0.4rem 0.7rem;
+  white-space: nowrap;
+}
+
+.chip--discord {
+  border-color: #5865f2;
+  color: var(--ink);
+}
+
+.chip--discord:hover {
+  border-color: #5865f2;
+  background: rgba(88, 101, 242, 0.15);
+}
+
+.gate__or {
+  font-family: var(--mono-font);
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+  margin: 1.75rem 0;
+}
+
+/* ---------- Survey auth gate ---------- */
+
+html[data-auth="pending"] main {
+  visibility: hidden;
+}
+
+html[data-auth="denied"] main {
+  display: none;
+}
+
+#login-gate {
+  display: none;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 10rem 1.5rem 8rem;
+}
+
+#login-gate .section__body {
+  margin-inline: auto;
+}
+
+#login-gate .hero__eyebrow {
+  margin-bottom: 1.75rem;
+}
+
+html[data-auth="denied"] #login-gate {
+  display: block;
+}
+
+/* ---------- Mobile nav ---------- */
+
+.nav-toggle {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  place-items: center;
+  padding: 0;
+}
+
+.nav-toggle:hover {
+  border-color: var(--gold);
+}
+
+.nav-toggle span {
+  width: 16px;
+  height: 2px;
+  background: var(--ink);
+  box-shadow:
+    0 -6px 0 var(--ink),
+    0 6px 0 var(--ink);
+}
+
+.nav-toggle[aria-expanded="true"] span {
+  background: var(--gold);
+  box-shadow:
+    0 -6px 0 var(--gold),
+    0 6px 0 var(--gold);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 1;
@@ -761,8 +905,56 @@ body {
 /* ---------- Responsive ---------- */
 
 @media (max-width: 720px) {
-  .nav__links {
+  .nav-toggle {
+    display: grid;
+  }
+
+  .nav__actions {
+    gap: 0.75rem;
+  }
+
+  .nav-auth .auth-chip__name,
+  .nav-auth .auth-chip__badge {
     display: none;
+  }
+
+  .nav__links {
+    position: fixed;
+    top: 58px;
+    left: 0;
+    right: 0;
+    z-index: 9;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background: var(--nav-bg);
+    backdrop-filter: blur(12px);
+    border-bottom: 2px solid var(--border);
+    transform: translateY(-140%);
+    transition: transform 0.25s steps(6);
+  }
+
+  .nav__links--open {
+    transform: translateY(0);
+  }
+
+  .nav__links a {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .nav__links a::after {
+    display: none;
+  }
+
+  .pixel-word {
+    font-size: 0.5em;
+  }
+
+  .hero__cta {
+    flex-direction: column;
+    align-items: center;
+    gap: 1.75rem;
   }
 
   .section--split {
@@ -771,10 +963,60 @@ body {
   }
 
   .hero__meta {
-    gap: 1.5rem;
+    gap: 1.25rem;
+  }
+
+  .steps {
+    padding-left: 1.5rem;
   }
 
   .step {
     gap: 1rem;
+  }
+
+  .step::before {
+    left: calc(-1.5rem - 8px);
+  }
+
+  #login-gate {
+    padding: 7rem 1.25rem 5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav__logo-text {
+    font-size: 0.55rem;
+  }
+
+  .hero {
+    padding: 6rem 1rem 3rem;
+  }
+
+  .hero__meta {
+    font-size: 0.85rem;
+  }
+
+  .avail {
+    grid-template-columns: 2.6rem repeat(7, 1fr);
+  }
+
+  .avail__head {
+    font-size: 0.4rem;
+  }
+
+  .avail__label {
+    font-size: 0.6rem;
+  }
+
+  .cell {
+    height: 26px;
+  }
+
+  .btn {
+    font-size: 0.6rem;
+  }
+
+  .footer__links {
+    gap: 1.25rem;
   }
 }

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta
+      name="description"
+      content="Availability results for the Stellar Pilots Community Call."
+    />
+    <title>Results — Pilots Community Call</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/survey.css" />
+    <link rel="stylesheet" href="/src/results.css" />
+    <script>
+      (function () {
+        var t =
+          localStorage.getItem("theme") ||
+          (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="nav" id="nav">
+      <a class="nav__logo" href="../" aria-label="Pilots Community Call home">
+        <span class="nav__logo-mark" aria-hidden="true"></span>
+        <span class="nav__logo-text">PILOTS<em>//</em>CALL</span>
+      </a>
+      <nav class="nav__links" id="nav-links" aria-label="Primary">
+        <a href="../#why">Why</a>
+        <a href="../#how">How it works</a>
+        <a href="../#join">Join</a>
+        <a href="../#faq">FAQ</a>
+      </nav>
+      <div class="nav__actions">
+        <button
+          class="nav-toggle"
+          id="nav-toggle"
+          type="button"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="nav-links"
+        >
+          <span aria-hidden="true"></span>
+        </button>
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle color theme"
+        >
+          <span class="theme-toggle__icon" aria-hidden="true"></span>
+        </button>
+        <span class="nav-auth" id="nav-auth"></span>
+        <a class="btn btn--pixel btn--sm" href="../survey/">Take the survey</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="section survey-hero">
+        <p class="section__eyebrow">// Results</p>
+        <h1 class="section__title">Where the grids overlap.</h1>
+        <p class="section__body" id="results-sub">
+          Everyone&rsquo;s painted hours converted into one timezone and stacked.
+          Brighter cells = more Pilots available.
+        </p>
+      </section>
+
+      <section class="section" id="gate">
+        <div class="gate">
+          <a class="btn btn--pixel" href="/api/auth/discord?return=/results/">
+            Login with Discord
+          </a>
+          <p class="gate__or">— or use the results key —</p>
+          <form id="gate-form" onsubmit="return false">
+            <label class="field__label" for="key-input"
+            >Results key <span class="field__hint">(ask the organizer)</span></label
+          >
+          <div class="gate__row">
+            <input
+              class="field__input"
+              id="key-input"
+              type="password"
+              autocomplete="off"
+              placeholder="paste the key"
+            />
+            <button class="btn btn--pixel" type="submit" id="key-submit">
+              View results
+            </button>
+          </div>
+          <p class="field__hint gate__error" id="gate-error" role="alert"></p>
+          </form>
+        </div>
+      </section>
+
+      <section class="section" id="content" hidden>
+        <div class="results-toolbar">
+          <p class="results-count" id="results-count"></p>
+          <div class="grid-controls">
+            <button type="button" class="chip" id="tz-local"></button>
+            <button type="button" class="chip" id="tz-utc">UTC</button>
+            <button type="button" class="chip" id="refresh">Refresh</button>
+          </div>
+        </div>
+
+        <div class="best" id="best-slots"></div>
+
+        <div class="avail" id="heat-grid" aria-label="Availability heatmap"></div>
+        <p class="field__hint avail__count" id="heat-tz-label"></p>
+
+        <h2 class="section__title responses-title">Responses</h2>
+        <div class="resp-list" id="resp-list"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p class="footer__pixel">MADE BY PILOTS, FOR PILOTS</p>
+      <nav class="footer__links" aria-label="Footer">
+        <a href="../">Back to site</a>
+        <a
+          href="https://github.com/ogtechnologiesco/stellar-pilots-community-call"
+          target="_blank"
+          rel="noopener"
+          >GitHub</a
+        >
+        <a href="https://www.ogtechnologies.co/" target="_blank" rel="noopener">Made by OG Technologies EU</a>
+      </nav>
+    </footer>
+
+    <script type="module" src="/src/results.ts"></script>
+  </body>
+</html>

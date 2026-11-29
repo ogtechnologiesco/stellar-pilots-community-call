@@ -1,7 +1,15 @@
-import "./style.css";
-import { currentTheme, initThemeToggle, onThemeChange } from "./theme";
+import {
+  currentTheme,
+  initMobileNav,
+  initThemeToggle,
+  onThemeChange,
+} from "./theme";
+import { initNavAuth } from "./auth";
 
 initThemeToggle();
+initMobileNav();
+initNavAuth();
+initNavAuth();
 
 /* ---------- Pixel starfield ---------- */
 

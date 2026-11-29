@@ -1,6 +1,12 @@
-node_modules
-dist
+node_modules/
+dist/
 *.local
+*.log
+
+# environment files — keep the example template tracked
 .env
-.netlify
+.env.*
+!.env.example
+
+.netlify/
 .DS_Store

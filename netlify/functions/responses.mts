@@ -1,5 +1,6 @@
 import type { Context } from "@netlify/functions";
 import { MongoClient } from "mongodb";
+import { getSession, isAuthorized } from "../../src/server/session";
 
 const uri = process.env.MONGODB_URI;
 
@@ -16,8 +17,56 @@ const str = (v: unknown, max = 2000) =>
   typeof v === "string" ? v.slice(0, max) : "";
 
 export default async (req: Request, _context: Context) => {
+  if (req.method === "GET") {
+    const key = req.headers.get("x-results-key");
+    const session = getSession(req);
+    const keyOk =
+      !!process.env.RESULTS_KEY && key === process.env.RESULTS_KEY;
+    const sessionOk = isAuthorized(session);
+    if (!keyOk && !sessionOk) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    try {
+      const client = await getClient();
+      const docs = await client
+        .db("pilots_community_call")
+        .collection("survey_responses")
+        .find({}, { projection: { _id: 0 } })
+        .sort({ createdAt: -1 })
+        .limit(500)
+        .toArray();
+      return new Response(JSON.stringify(docs), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    } catch (err) {
+      console.error(err);
+      return new Response(
+        JSON.stringify({ error: "Could not load responses" }),
+        { status: 500, headers: { "content-type": "application/json" } },
+      );
+    }
+  }
+
   if (req.method !== "POST") {
     return new Response("Method not allowed", { status: 405 });
+  }
+
+  const session = getSession(req);
+  if (!session || session.m === false) {
+    return new Response(JSON.stringify({ error: "Login required" }), {
+      status: 401,
+      headers: { "content-type": "application/json" },
+    });
+  }
+  if (!isAuthorized(session)) {
+    return new Response(JSON.stringify({ error: "Pilot role required" }), {
+      status: 403,
+      headers: { "content-type": "application/json" },
+    });
   }
   if (!uri) {
     return new Response(JSON.stringify({ error: "MONGODB_URI not set" }), {
@@ -37,7 +86,10 @@ export default async (req: Request, _context: Context) => {
   }
 
   const doc = {
-    handle: str(body.handle, 64),
+    handle: str(body.handle, 64) || session.u,
+    discord_id: session.sub,
+    discord_username: session.u,
+    discord_pilot: session.r ?? null,
     timezone: str(body.timezone, 64),
     availability: Array.isArray(body.availability)
       ? body.availability.slice(0, 200).map((k) => str(k, 16))

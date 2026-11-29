@@ -7,6 +7,7 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, "index.html"),
         survey: resolve(__dirname, "survey/index.html"),
+        results: resolve(__dirname, "results/index.html"),
       },
     },
   },

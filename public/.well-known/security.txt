@@ -1,0 +1,6 @@
+Contact: mailto:hi@ogtechnologies.co
+Contact: https://www.ogtechnologies.co/
+Contact: https://github.com/ogtechnologiesco/stellar-pilots-community-call/security/advisories/new
+Expires: 2027-11-29T00:00:00.000Z
+Preferred-Languages: en
+Policy: https://github.com/ogtechnologiesco/stellar-pilots-community-call/blob/main/SECURITY.md

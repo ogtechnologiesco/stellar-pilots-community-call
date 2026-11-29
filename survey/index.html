@@ -14,12 +14,15 @@
       href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/survey.css" />
     <script>
       (function () {
         var t =
           localStorage.getItem("theme") ||
           (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
         document.documentElement.dataset.theme = t;
+        document.documentElement.dataset.auth = "pending";
       })();
     </script>
   </head>
@@ -29,13 +32,23 @@
         <span class="nav__logo-mark" aria-hidden="true"></span>
         <span class="nav__logo-text">PILOTS<em>//</em>CALL</span>
       </a>
-      <nav class="nav__links" aria-label="Primary">
+      <nav class="nav__links" id="nav-links" aria-label="Primary">
         <a href="../#why">Why</a>
         <a href="../#how">How it works</a>
         <a href="../#join">Join</a>
         <a href="../#faq">FAQ</a>
       </nav>
       <div class="nav__actions">
+        <button
+          class="nav-toggle"
+          id="nav-toggle"
+          type="button"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="nav-links"
+        >
+          <span aria-hidden="true"></span>
+        </button>
         <button
           class="theme-toggle"
           id="theme-toggle"
@@ -44,6 +57,7 @@
         >
           <span class="theme-toggle__icon" aria-hidden="true"></span>
         </button>
+        <span class="nav-auth" id="nav-auth"></span>
         <a class="btn btn--pixel btn--sm" href="../">Back to site</a>
       </div>
     </header>
@@ -64,6 +78,7 @@
 
       <section class="section survey">
         <form id="survey-form" onsubmit="return false">
+          <div class="auth-slot" id="auth-slot"></div>
           <div class="field">
             <label class="field__label" for="f-name"
               >Discord handle <span class="field__hint">(so we know who&rsquo;s who)</span></label
@@ -163,6 +178,20 @@
       </section>
     </main>
 
+    <section id="login-gate">
+      <p class="hero__eyebrow">
+        <span class="pixel-dot"></span>Verified members only
+      </p>
+      <h1 class="section__title">Login required.</h1>
+      <p class="section__body">
+        The survey is for Pilots in the Stellar Dev Discord. Sign in to
+        continue — your handle gets filled in automatically.
+      </p>
+      <a class="btn btn--pixel" href="/api/auth/discord?return=/survey/">
+        Login with Discord
+      </a>
+    </section>
+
     <footer class="footer">
       <p class="footer__pixel">MADE BY PILOTS, FOR PILOTS</p>
       <nav class="footer__links" aria-label="Footer">
@@ -173,6 +202,14 @@
           >SCF Handbook</a
         >
         <a href="../">Back to site</a>
+        <a href="../results/">Results</a>
+        <a
+          href="https://github.com/ogtechnologiesco/stellar-pilots-community-call"
+          target="_blank"
+          rel="noopener"
+          >GitHub</a
+        >
+        <a href="https://www.ogtechnologies.co/" target="_blank" rel="noopener">Made by OG Technologies EU</a>
       </nav>
     </footer>
 

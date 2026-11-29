@@ -14,6 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="/src/style.css" />
     <script>
       (function () {
         var t =
@@ -31,13 +32,23 @@
         <span class="nav__logo-mark" aria-hidden="true"></span>
         <span class="nav__logo-text">PILOTS<em>//</em>CALL</span>
       </a>
-      <nav class="nav__links" aria-label="Primary">
+      <nav class="nav__links" id="nav-links" aria-label="Primary">
         <a href="#why">Why</a>
         <a href="#how">How it works</a>
         <a href="#join">Join</a>
         <a href="#faq">FAQ</a>
       </nav>
       <div class="nav__actions">
+        <button
+          class="nav-toggle"
+          id="nav-toggle"
+          type="button"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="nav-links"
+        >
+          <span aria-hidden="true"></span>
+        </button>
         <button
           class="theme-toggle"
           id="theme-toggle"
@@ -46,6 +57,7 @@
         >
           <span class="theme-toggle__icon" aria-hidden="true"></span>
         </button>
+        <span class="nav-auth" id="nav-auth"></span>
         <a class="btn btn--pixel btn--sm" href="survey/">Take the survey</a>
       </div>
     </header>
@@ -182,7 +194,8 @@
           <p class="section__body">
             The first call gets scheduled once the availability survey comes
             back. If you hold the <strong>Pilot</strong> role, your input
-            decides the slot.
+            decides the slot. Discord login required — your handle gets filled
+            in automatically.
           </p>
           <div class="hero__cta">
             <a class="btn btn--pixel" href="survey/" id="survey-link">Take the survey</a>
@@ -264,6 +277,14 @@
           >SCF Handbook</a
         >
         <a href="https://stellar.org" target="_blank" rel="noopener">stellar.org</a>
+        <a
+          href="https://github.com/ogtechnologiesco/stellar-pilots-community-call"
+          target="_blank"
+          rel="noopener"
+          >GitHub</a
+        >
+        <a href="results/">Results</a>
+        <a href="https://www.ogtechnologies.co/" target="_blank" rel="noopener">Made by OG Technologies EU</a>
         <a href="#top">Back to top ↑</a>
       </nav>
     </footer>

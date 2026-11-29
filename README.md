@@ -1,0 +1,91 @@
+# Pilots Community Call
+
+Landing page and availability survey for the **Stellar Pilots Community Call** —
+a recurring, informal voice call for [SCF Pilots](https://stellar.gitbook.io/scf-handbook/governance/verified-members)
+(the top tier of SCF Verified Members) held in the `⬥｜verified panel` channel
+on the Stellar Dev Discord.
+
+Dark space aesthetic inspired by [stellar.org](https://stellar.org) with a
+pixel-art twist: canvas starfield, chunky pixel buttons, Press Start 2P accents,
+and a dark/light theme toggle.
+
+## Pages
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Landing page — what the call is and how it works |
+| `/survey/` | Weekly availability grid (lettucemeet-style drag-to-paint) + call preferences. **Discord login required.** |
+| `/results/` | Overlaid availability heatmap + top-slot picks. Gated by Discord login or a shared results key. |
+
+## Stack
+
+- **Frontend**: Vite multi-page app, vanilla TypeScript, custom CSS (no framework)
+- **Backend**: Netlify Functions (`netlify/functions/`)
+- **Database**: MongoDB Atlas (`pilots_community_call.survey_responses`)
+- **Auth**: Discord OAuth2 (`identify`, `guilds`, `guilds.members.read`) with an
+  HMAC-signed `HttpOnly` session cookie
+
+## Local development
+
+```sh
+npm install
+cp .env.example .env   # fill in values
+npm run dev            # http://localhost:8888 (netlify dev: vite + functions)
+```
+
+`npm run vite` runs Vite alone on :5173 — pages work but `/api/*` does not.
+
+`npm run build` type-checks (`tsc`) and bundles to `dist/`.
+
+## Environment variables
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `MONGODB_URI` | yes | MongoDB connection string (keep in `.env` / Netlify env vars only) |
+| `DISCORD_CLIENT_ID` | for login | Discord OAuth app client ID |
+| `DISCORD_CLIENT_SECRET` | for login | Discord OAuth app secret |
+| `SESSION_SECRET` | for login | Random string that signs session cookies |
+| `RESULTS_KEY` | optional | Shared key for `/results/` access without Discord |
+| `DISCORD_GUILD_ID` | optional | Restrict submissions/results to members of this server |
+| `DISCORD_ROLE_ID` | optional | Also check for this role (e.g. Pilot) within the guild |
+
+Notes:
+
+- If `DISCORD_GUILD_ID` is unset, **any** Discord account can log in and submit.
+- MongoDB Atlas → Network Access must allow `0.0.0.0/0` for Netlify Functions
+  (dynamic IPs).
+- `.env` is gitignored. Set the same variables in **Netlify → Site
+  configuration → Environment variables** (mark secrets as secret) and
+  redeploy.
+
+## Discord app setup
+
+1. Create an app at <https://discord.com/developers/applications>
+2. OAuth2 → Redirects:
+   - `http://localhost:8888/api/auth/callback` (local)
+   - `https://<your-site>/api/auth/callback` (production)
+3. Copy Client ID / Secret into `.env` and Netlify env vars.
+4. Server ID / Role ID: enable Discord dev mode → right-click the
+   server/role → Copy ID.
+
+## Deployment
+
+Push to `main`; Netlify builds via `netlify.toml` (`npm run build` → `dist/`,
+functions from `netlify/functions/`, `/api/*` rewrites included).
+
+## Project structure
+
+```
+index.html            # landing
+survey/index.html     # survey page (clean URL /survey/)
+results/index.html    # results page (clean URL /results/)
+src/                  # client TS + CSS
+src/server/           # shared server helpers (session, discord API)
+netlify/functions/    # Netlify Functions (flat files only!)
+public/               # static assets copied verbatim
+```
+
+## Credits
+
+Made by [OG Technologies EU](https://www.ogtechnologies.co/) for the Stellar
+Pilots community — <hi@ogtechnologies.co>.

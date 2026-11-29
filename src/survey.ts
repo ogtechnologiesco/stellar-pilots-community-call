@@ -1,8 +1,38 @@
-import "./style.css";
-import "./survey.css";
-import { initThemeToggle } from "./theme";
+import { initMobileNav, initThemeToggle } from "./theme";
+import {
+  authChipHtml,
+  getSessionUser,
+  initNavAuth,
+  type DiscordUser,
+} from "./auth";
 
 initThemeToggle();
+initMobileNav();
+initNavAuth();
+initNavAuth();
+
+/* ---------- Discord auth ---------- */
+
+let me: DiscordUser | null = null;
+const authSlot = document.getElementById("auth-slot")!;
+getSessionUser().then((u) => {
+  me = u;
+  if (!me || me.pilot === false) {
+    if (me?.pilot === false) {
+      const body = document.querySelector("#login-gate .section__body");
+      if (body) {
+        body.textContent =
+          "Your account doesn't have the Pilot role in the Stellar Dev Discord.";
+      }
+    }
+    document.documentElement.dataset.auth = "denied";
+    return;
+  }
+  document.documentElement.dataset.auth = "ok";
+  authSlot.innerHTML = authChipHtml(me);
+  const nameInput = document.getElementById("f-name") as HTMLInputElement;
+  if (!nameInput.value) nameInput.value = me.username;
+});
 
 const nav = document.getElementById("nav")!;
 window.addEventListener(

@@ -18,3 +18,19 @@ export function initThemeToggle() {
     document.dispatchEvent(new CustomEvent<Theme>("themechange", { detail: next }));
   });
 }
+
+export function initMobileNav() {
+  const btn = document.getElementById("nav-toggle");
+  const links = document.getElementById("nav-links");
+  if (!btn || !links) return;
+  btn.addEventListener("click", () => {
+    const open = links.classList.toggle("nav__links--open");
+    btn.setAttribute("aria-expanded", String(open));
+  });
+  links.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).tagName === "A") {
+      links.classList.remove("nav__links--open");
+      btn.setAttribute("aria-expanded", "false");
+    }
+  });
+}
