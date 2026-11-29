@@ -5,9 +5,9 @@ Guidance for coding agents working in this repo.
 ## What this is
 
 Vite + TypeScript multi-page site for the Stellar Pilots Community Call:
-landing (`/`), Discord-gated availability survey (`/survey/`), and results
+landing (`/`), Pilot-gated availability survey (`/survey/`), and results
 dashboard (`/results/`). Netlify Functions provide `/api/*` backed by MongoDB
-Atlas and Discord OAuth.
+Atlas; sign-in is Stellar wallet-based with on-chain Stroopies verification.
 
 ## Commands
 
@@ -34,13 +34,23 @@ Always verify changes with `npm run build` — it runs `tsc` over `src/` **and**
   bundled as helpers, not served as endpoints. Paths map via `netlify.toml`:
   `/api/*` → `/.netlify/functions/:splat`, plus explicit rules for
   `/api/auth/*` → `auth-*.mts`.
-- **Shared server code lives in `src/server/`** (session signing, Discord API
-  calls) — esbuild inlines it into each function. Client helpers in `src/`
-  (`theme.ts`, `auth.ts`).
+- **Shared server code lives in `src/server/`** (session signing, Stroopies
+  contract reads, wallet challenge) — esbuild inlines it into each function.
+  Client helpers in `src/` (`theme.ts`, `auth.ts`, `wallet.ts`).
 - **Auth model**: HMAC-signed `HttpOnly` cookie `pcc_session`. Server-side,
-  `getSession(req)` returns it; `session.m` = guild member (true when no
-  `DISCORD_GUILD_ID` configured), `session.r` = has required role. Never trust
-  `discord_*` fields from request bodies — take them from the session.
+  `getSession(req)` returns it; `session.r` = Pilot, `session.t` =
+  stroopies token id, `session.w` = stellar address, `session.u` = the
+  member's on-chain Discord handle (or short address fallback). Sign-in is
+  wallet-only (`auth-wallet-challenge.mts` + `auth-wallet.mts`): the server
+  builds a `manage_data` challenge tx (`src/server/wallet.ts`), the client
+  signs it via Stellar Wallets Kit (`src/wallet.ts`, kit is
+  `@creit.tech/stellar-wallets-kit`), the server verifies the signature
+  over `tx.hash()` then resolves `token_of(address)` → `governance`
+  (`src/server/stroopies.ts`, `role === 3` = Pilot). The challenge tx is
+  never submitted; only classic G-addresses work. RPC reads are free
+  simulations via `SOROBAN_RPC_URL`. Never trust `member_id`/`wallet`
+  fields from request bodies — take them from the session. Member avatars:
+  `/api/stroopy?id=N` serves the on-chain SVG.
 - **Theme**: `data-theme` attribute on `<html>` (`dark`/`light`), set by an
   inline head script to avoid a theme flash; CSS vars under
   `:root[data-theme="light"]`. The starfield canvas swaps palettes via the
@@ -59,6 +69,5 @@ Always verify changes with `npm run build` — it runs `tsc` over `src/` **and**
 ## Secrets
 
 `.env` is gitignored — **never** commit it or paste real values into code.
-Real values needed locally: `MONGODB_URI`, `DISCORD_CLIENT_ID`,
-`DISCORD_CLIENT_SECRET`, `SESSION_SECRET`, `RESULTS_KEY`
-(see `.env.example`).
+Real values needed locally: `MONGODB_URI`, `SESSION_SECRET`, `RESULTS_KEY`,
+`STROOPIES_CONTRACT_ID` (see `.env.example`).

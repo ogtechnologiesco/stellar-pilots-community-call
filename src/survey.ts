@@ -2,18 +2,19 @@ import { initMobileNav, initThemeToggle } from "./theme";
 import {
   authChipHtml,
   getSessionUser,
+  initVerifyModal,
   initNavAuth,
-  type DiscordUser,
+  type SessionUser,
 } from "./auth";
 
 initThemeToggle();
 initMobileNav();
 initNavAuth();
-initNavAuth();
+initVerifyModal();
 
-/* ---------- Discord auth ---------- */
+/* ---------- Auth ---------- */
 
-let me: DiscordUser | null = null;
+let me: SessionUser | null = null;
 const authSlot = document.getElementById("auth-slot")!;
 getSessionUser().then((u) => {
   me = u;
@@ -22,7 +23,7 @@ getSessionUser().then((u) => {
       const body = document.querySelector("#login-gate .section__body");
       if (body) {
         body.textContent =
-          "Your account doesn't have the Pilot role in the Stellar Dev Discord.";
+          "Your membership doesn't have the Pilot role — check stroopies.org for your status.";
       }
     }
     document.documentElement.dataset.auth = "denied";
@@ -279,9 +280,9 @@ submitBtn.addEventListener("click", async () => {
     });
     if (!res.ok) {
       if (res.status === 401)
-        throw new Error("session expired — log out and back in with Discord, then resubmit");
+        throw new Error("session expired — sign in again with your wallet, then resubmit");
       if (res.status === 403)
-        throw new Error("your Discord account doesn’t have the Pilot role on the Stellar Dev server");
+        throw new Error("your wallet isn’t linked to a Pilot membership — check stroopies.org");
       throw new Error(`server error (${res.status})`);
     }
     statusEl.textContent = "Submitted — see you on the call. ✦";

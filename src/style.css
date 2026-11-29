@@ -747,7 +747,7 @@ body {
   transform: translateY(0);
 }
 
-/* ---------- Discord auth ---------- */
+/* ---------- Auth ---------- */
 
 .auth-slot {
   margin-bottom: 2.5rem;
@@ -811,14 +811,90 @@ body {
   white-space: nowrap;
 }
 
-.chip--discord {
-  border-color: #5865f2;
-  color: var(--ink);
+
+
+/* ---------- Verify modal ---------- */
+
+.verify {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: rgba(3, 0, 20, 0.7);
+  opacity: 0;
+  transition: opacity 0.25s steps(3);
+  cursor: pointer;
 }
 
-.chip--discord:hover {
-  border-color: #5865f2;
-  background: rgba(88, 101, 242, 0.15);
+.verify--show {
+  opacity: 1;
+}
+
+.verify__card {
+  background: var(--bg-2);
+  border: 3px solid var(--gold);
+  box-shadow: 0 6px 0 0 rgba(0, 0, 0, 0.5);
+  padding: 1.4rem 1.8rem;
+  min-width: min(22rem, 86vw);
+}
+
+.verify__title {
+  font-family: var(--pixel-font);
+  font-size: 0.6rem;
+  color: var(--gold);
+  margin: 0 0 1rem;
+  letter-spacing: 0.08em;
+}
+
+.verify__row {
+  font-family: var(--mono-font);
+  font-size: 0.85rem;
+  color: var(--ink);
+  margin: 0.55rem 0;
+  opacity: 0;
+  transform: translateX(-0.4rem);
+  transition:
+    opacity 0.25s steps(3),
+    transform 0.25s steps(3);
+}
+
+.verify--show .verify__row {
+  opacity: 1;
+  transform: none;
+}
+
+.verify__row--ok::before {
+  content: "✓ ";
+  color: var(--cyan);
+}
+
+.verify__row--gold {
+  color: var(--gold);
+}
+
+.verify__row--gold::before {
+  content: "✓ ";
+}
+
+.verify__row--fail {
+  color: #ff5c7a;
+}
+
+.verify__row--fail::before {
+  content: "✗ ";
+}
+
+.verify__hint {
+  font-family: var(--mono-font);
+  font-size: 0.65rem;
+  color: var(--ink-dim);
+  margin: 1.1rem 0 0;
+  text-align: center;
+}
+
+:root[data-theme="light"] .verify {
+  background: rgba(27, 20, 64, 0.35);
 }
 
 /* ---------- Survey auth gate ---------- */

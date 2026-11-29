@@ -1,12 +1,11 @@
-import { createHmac, randomBytes, timingSafeEqual } from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 
 export interface Session {
-  sub: string; // discord user id
-  u: string; // discord username
-  g?: string; // global name
-  av?: string; // avatar hash
-  m: boolean; // in required guild (true when no guild configured)
-  r?: boolean; // has required role
+  sub: string; // member id: "wallet:G…" (legacy: discord user id)
+  u: string; // display handle (on-chain discord handle or short address)
+  r?: boolean; // effective Pilot role, verified on-chain
+  t?: number | null; // stroopies token id, when verified on-chain
+  w?: string; // stellar address
   exp: number;
 }
 
@@ -58,23 +57,8 @@ export function clearSessionCookie(secure: boolean) {
   return `pcc_session=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0${suffix(secure)}`;
 }
 
-export function shortCookie(name: string, value: string, secure: boolean) {
-  return `${name}=${value}; HttpOnly; Path=/; SameSite=Lax; Max-Age=600${suffix(secure)}`;
-}
-
 export function isAuthorized(s: Session | null): boolean {
-  if (!s || s.m === false) return false;
-  if (process.env.DISCORD_ROLE_ID && s.r !== true) return false;
+  if (!s) return false;
+  if (process.env.STROOPIES_CONTRACT_ID && s.r !== true) return false;
   return true;
 }
-
-export const randomToken = () => randomBytes(16).toString("hex");
-
-export const safeReturn = (p: string | null, origin: string) => {
-  try {
-    const u = new URL(p ?? "/", origin);
-    return u.origin === origin ? u.pathname + u.search : "/";
-  } catch {
-    return "/";
-  }
-};

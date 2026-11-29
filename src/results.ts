@@ -1,10 +1,10 @@
 import { initMobileNav, initThemeToggle } from "./theme";
-import { getSessionUser, initNavAuth } from "./auth";
+import { getSessionUser, initVerifyModal, initNavAuth } from "./auth";
 
 initThemeToggle();
 initMobileNav();
 initNavAuth();
-initNavAuth();
+initVerifyModal();
 
 const nav = document.getElementById("nav")!;
 window.addEventListener(
@@ -18,7 +18,6 @@ const HOURS = 24;
 const viewerTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 interface ResponseDoc {
-  handle: string;
   timezone: string;
   availability: string[];
   cadence: string;
@@ -26,7 +25,6 @@ interface ResponseDoc {
   format: string;
   topics: string;
   facilitate: string;
-  summary: string;
   createdAt: string;
 }
 
@@ -115,8 +113,8 @@ async function load() {
 const heatGrid = document.getElementById("heat-grid")!;
 
 function buildHeat() {
-  // cell key "d-h" (in displayTz) -> handles available
-  const heat = new Map<string, string[]>();
+  // cell key "d-h" (in displayTz) -> pilots available
+  const heat = new Map<string, number>();
 
   for (const doc of docs) {
     const tz = doc.timezone || "UTC";
@@ -138,9 +136,7 @@ function buildHeat() {
 
       const v = partsInTz(instant, displayTz);
       const vKey = `${weekdayIdx(v.y, v.mo, v.d)}-${v.h}`;
-      const handles = heat.get(vKey) ?? [];
-      handles.push(doc.handle || "anonymous");
-      heat.set(vKey, handles);
+      heat.set(vKey, (heat.get(vKey) ?? 0) + 1);
     }
   }
   return heat;
@@ -148,7 +144,7 @@ function buildHeat() {
 
 function renderHeat() {
   const heat = buildHeat();
-  const max = Math.max(1, ...[...heat.values()].map((v) => v.length));
+  const max = Math.max(1, ...heat.values());
   heatGrid.innerHTML = "";
 
   heatGrid.appendChild(document.createElement("div"));
@@ -168,11 +164,10 @@ function renderHeat() {
     for (let d = 0; d < DAYS.length; d++) {
       const cell = document.createElement("div");
       cell.className = "cell cell--heat";
-      const handles = heat.get(`${d}-${h}`);
-      if (handles?.length) {
-        const pct = Math.round((handles.length / max) * 100);
-        cell.style.setProperty("--p", String(pct));
-        cell.title = `${handles.length}/${docs.length} pilots`;
+      const n = heat.get(`${d}-${h}`) ?? 0;
+      if (n) {
+        cell.style.setProperty("--p", String(Math.round((n / max) * 100)));
+        cell.title = `${n}/${docs.length} pilots`;
       }
       heatGrid.appendChild(cell);
     }
@@ -186,20 +181,18 @@ function renderHeat() {
 
 const DAY_FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-function renderBest(heat: Map<string, string[]>) {
-  const top = [...heat.entries()]
-    .sort((a, b) => b[1].length - a[1].length)
-    .slice(0, 3);
+function renderBest(heat: Map<string, number>) {
+  const top = [...heat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
   const el = document.getElementById("best-slots")!;
   if (!top.length) {
     el.innerHTML = "";
     return;
   }
   el.innerHTML = top
-    .map(([slot, handles], i) => {
+    .map(([slot, n], i) => {
       const [d, h] = slot.split("-").map(Number);
       const medal = ["①", "②", "③"][i];
-      return `<span class="best__slot">${medal} ${DAY_FULL[d]} ${String(h).padStart(2, "0")}:00–${String(h + 1).padStart(2, "0")}:00 · ${handles.length}/${docs.length} pilots</span>`;
+      return `<span class="best__slot">${medal} ${DAY_FULL[d]} ${String(h).padStart(2, "0")}:00–${String(h + 1).padStart(2, "0")}:00 · ${n}/${docs.length} pilots</span>`;
     })
     .join("");
 }

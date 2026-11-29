@@ -21,15 +21,15 @@ acknowledge reports within a few days.
 - **Netlify Functions** (`/api/*`): auth bypass on `GET /api/responses`,
   injection in `POST /api/responses`, session token forgery
   (`pcc_session` is HMAC-signed — report if you find a way to mint or tamper
-  with sessions), OAuth state/redirect issues in `/api/auth/*`
-- **Data exposure**: survey responses, Discord IDs, availability data leaking
+  with sessions), wallet challenge/signature issues in `/api/auth/*`
+- **Data exposure**: survey responses, member IDs, availability data leaking
   to unauthenticated users
 - **Client-side**: XSS via stored fields (handles, topics are rendered —
   escaped on display, report bypasses)
 
 ## Secrets handling
 
-Credentials (`MONGODB_URI`, `DISCORD_CLIENT_SECRET`, `SESSION_SECRET`,
+Credentials (`MONGODB_URI`, `SESSION_SECRET`,
 `RESULTS_KEY`) live only in `.env` (gitignored) and Netlify environment
 variables. They are never shipped to the browser — MongoDB is reachable only
 through the functions. If you find a secret in the repo or in a client

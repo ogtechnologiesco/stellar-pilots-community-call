@@ -4,12 +4,12 @@ import {
   initThemeToggle,
   onThemeChange,
 } from "./theme";
-import { initNavAuth } from "./auth";
+import { initNavAuth, initVerifyModal } from "./auth";
 
 initThemeToggle();
 initMobileNav();
 initNavAuth();
-initNavAuth();
+initVerifyModal();
 
 /* ---------- Pixel starfield ---------- */
 

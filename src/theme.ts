@@ -1,3 +1,8 @@
+// Dev only: the plain Vite server has no /api — bounce to `netlify dev` (:8888).
+if (import.meta.env.DEV && location.port && location.port !== "8888") {
+  location.port = "8888";
+}
+
 export type Theme = "dark" | "light";
 
 export function currentTheme(): Theme {

@@ -13,10 +13,10 @@ export default async (req: Request) => {
       user: {
         id: s.sub,
         username: s.u,
-        global_name: s.g,
-        avatar: s.av,
-        member: s.m,
         pilot: s.r,
+        // undefined = on-chain check didn't run; null = ran, no membership
+        stroopies: s.t === undefined ? undefined : s.t,
+        address: s.w ?? undefined,
       },
     }),
     { status: 200, headers: { "content-type": "application/json" } },

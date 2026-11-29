@@ -47,6 +47,7 @@ export default async (req: Request, _context: Context) => {
             projection: {
               _id: 0,
               handle: 0,
+              member_id: 0,
               discord_id: 0,
               discord_username: 0,
               summary: 0,
@@ -74,7 +75,7 @@ export default async (req: Request, _context: Context) => {
   }
 
   const session = getSession(req);
-  if (!session || session.m === false) {
+  if (!session) {
     return new Response(JSON.stringify({ error: "Login required" }), {
       status: 401,
       headers: { "content-type": "application/json" },
@@ -105,9 +106,8 @@ export default async (req: Request, _context: Context) => {
 
   const doc = {
     handle: str(body.handle, 64) || session.u,
-    discord_id: session.sub,
-    discord_username: session.u,
-    discord_pilot: session.r ?? null,
+    member_id: session.sub,
+    pilot: session.r ?? null,
     timezone: str(body.timezone, 64),
     availability: Array.isArray(body.availability)
       ? body.availability.slice(0, 200).map((k) => str(k, 16))
@@ -123,12 +123,12 @@ export default async (req: Request, _context: Context) => {
 
   try {
     const client = await getClient();
-    // One response per Discord user — resubmitting updates the previous one
+    // One response per member — resubmitting updates the previous one
     await client
       .db("pilots_community_call")
       .collection("survey_responses")
       .updateOne(
-        { discord_id: doc.discord_id },
+        { member_id: doc.member_id },
         { $set: doc },
         { upsert: true },
       );

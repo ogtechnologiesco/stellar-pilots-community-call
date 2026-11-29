@@ -14,8 +14,9 @@ cp .env.example .env   # fill in the values you have access to
 npm run dev            # http://localhost:8888
 ```
 
-You'll need Node 20+ (developed on Node 22). To exercise login/results you
-also need a Discord OAuth app and MongoDB — see `README.md` for setup.
+You'll need Node 20+ (developed on Node 22). To exercise sign-in/results you
+also need a Stellar wallet holding a Stroopies membership and MongoDB —
+see `README.md` for setup.
 
 ## Workflow
 

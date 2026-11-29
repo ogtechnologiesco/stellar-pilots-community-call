@@ -14,16 +14,17 @@ and a dark/light theme toggle.
 | Route | Purpose |
 | --- | --- |
 | `/` | Landing page — what the call is and how it works |
-| `/survey/` | Weekly availability grid (lettucemeet-style drag-to-paint) + call preferences. **Discord login required.** |
-| `/results/` | Overlaid availability heatmap + top-slot picks. Gated by Discord login or a shared results key. |
+| `/survey/` | Weekly availability grid (lettucemeet-style drag-to-paint) + call preferences. **Wallet sign-in required.** |
+| `/results/` | Overlaid availability heatmap + top-slot picks. Gated by wallet sign-in or a shared results key. |
 
 ## Stack
 
 - **Frontend**: Vite multi-page app, vanilla TypeScript, custom CSS (no framework)
 - **Backend**: Netlify Functions (`netlify/functions/`)
 - **Database**: MongoDB Atlas (`pilots_community_call.survey_responses`)
-- **Auth**: Discord OAuth2 (`identify`, `guilds`, `guilds.members.read`) with an
-  HMAC-signed `HttpOnly` session cookie
+- **Auth**: Stellar wallet sign-in (Wallets Kit + challenge-transaction
+  signature) with on-chain Pilot verification via the Stroopies membership
+  contract, then an HMAC-signed `HttpOnly` session cookie
 
 ## Local development
 
@@ -42,31 +43,20 @@ npm run dev            # http://localhost:8888 (netlify dev: vite + functions)
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `MONGODB_URI` | yes | MongoDB connection string (keep in `.env` / Netlify env vars only) |
-| `DISCORD_CLIENT_ID` | for login | Discord OAuth app client ID |
-| `DISCORD_CLIENT_SECRET` | for login | Discord OAuth app secret |
 | `SESSION_SECRET` | for login | Random string that signs session cookies |
-| `RESULTS_KEY` | optional | Shared key for `/results/` access without Discord |
-| `DISCORD_GUILD_ID` | optional | Restrict submissions/results to members of this server |
-| `DISCORD_ROLE_ID` | optional | Also check for this role (e.g. Pilot) within the guild |
+| `STROOPIES_CONTRACT_ID` | for login | Stroopies membership contract for on-chain Pilot verification (mainnet: `CDC5ZX53PWDPVS5AGZPHJ6WHFPB66AZFFEHK4NCFH2AR7ZZQUKOGJFGB`) |
+| `RESULTS_KEY` | optional | Shared key for `/results/` access without sign-in |
+| `SOROBAN_RPC_URL` | optional | Soroban RPC endpoint for Stroopies reads (default `https://mainnet.sorobanrpc.com`) |
 
 Notes:
 
-- If `DISCORD_GUILD_ID` is unset, **any** Discord account can log in and submit.
+- Sign-in is wallet-only: any classic G-address works, but submissions and
+  results require an on-chain Stroopies Pilot membership.
 - MongoDB Atlas → Network Access must allow `0.0.0.0/0` for Netlify Functions
   (dynamic IPs).
 - `.env` is gitignored. Set the same variables in **Netlify → Site
   configuration → Environment variables** (mark secrets as secret) and
   redeploy.
-
-## Discord app setup
-
-1. Create an app at <https://discord.com/developers/applications>
-2. OAuth2 → Redirects:
-   - `http://localhost:8888/api/auth/callback` (local)
-   - `https://<your-site>/api/auth/callback` (production)
-3. Copy Client ID / Secret into `.env` and Netlify env vars.
-4. Server ID / Role ID: enable Discord dev mode → right-click the
-   server/role → Copy ID.
 
 ## Deployment
 

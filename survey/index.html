@@ -81,7 +81,7 @@
           <div class="auth-slot" id="auth-slot"></div>
           <div class="field">
             <label class="field__label" for="f-name"
-              >Discord handle <span class="field__hint">(so we know who&rsquo;s who)</span></label
+              >Handle <span class="field__hint">(so we know who&rsquo;s who)</span></label
             >
             <input
               class="field__input"
@@ -184,12 +184,15 @@
       </p>
       <h1 class="section__title">Login required.</h1>
       <p class="section__body">
-        The survey is for Pilots in the Stellar Dev Discord. Sign in to
-        continue — your handle gets filled in automatically.
+        The survey is for Pilots. Sign in with your Stellar wallet —
+        membership is verified on-chain via Stroopies.
       </p>
-      <a class="btn btn--pixel" href="/api/auth/discord?return=/survey/">
-        Login with Discord
-      </a>
+      <div class="hero__cta">
+        <button class="btn btn--pixel" type="button" data-wallet-login>
+          Sign in with Wallet
+        </button>
+      </div>
+      <p class="field__hint" id="gate-error" role="alert"></p>
     </section>
 
     <footer class="footer">
