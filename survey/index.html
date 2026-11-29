@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Availability survey for the Stellar Pilots Community Call — paint the weekly slots that work for you."
+    />
+    <title>Availability Survey — Pilots Community Call</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        var t =
+          localStorage.getItem("theme") ||
+          (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="nav" id="nav">
+      <a class="nav__logo" href="../" aria-label="Pilots Community Call home">
+        <span class="nav__logo-mark" aria-hidden="true"></span>
+        <span class="nav__logo-text">PILOTS<em>//</em>CALL</span>
+      </a>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="../#why">Why</a>
+        <a href="../#how">How it works</a>
+        <a href="../#join">Join</a>
+        <a href="../#faq">FAQ</a>
+      </nav>
+      <div class="nav__actions">
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle color theme"
+        >
+          <span class="theme-toggle__icon" aria-hidden="true"></span>
+        </button>
+        <a class="btn btn--pixel btn--sm" href="../">Back to site</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="section survey-hero">
+        <p class="section__eyebrow">// Availability survey</p>
+        <h1 class="section__title">
+          Paint the hours you can make it.
+        </h1>
+        <p class="section__body">
+          Drag across the grid to mark a typical week. Times are in your local
+          timezone — we&rsquo;ll line everyone&rsquo;s grids up in UTC when
+          picking the slot. Hit submit and your response lands in the
+          community call database.
+        </p>
+      </section>
+
+      <section class="section survey">
+        <form id="survey-form" onsubmit="return false">
+          <div class="field">
+            <label class="field__label" for="f-name"
+              >Discord handle <span class="field__hint">(so we know who&rsquo;s who)</span></label
+            >
+            <input
+              class="field__input"
+              id="f-name"
+              name="name"
+              type="text"
+              placeholder="e.g. stellar_pilot"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="field">
+            <p class="field__label">
+              Your availability
+              <span class="field__hint" id="tz-hint"></span>
+            </p>
+            <div class="grid-controls">
+              <button type="button" class="chip" data-preset="weekday-evenings">
+                Weekday evenings
+              </button>
+              <button type="button" class="chip" data-preset="weekday-mornings">
+                Weekday mornings
+              </button>
+              <button type="button" class="chip" data-preset="weekend-days">
+                Weekend days
+              </button>
+              <button type="button" class="chip chip--danger" data-preset="clear">
+                Clear
+              </button>
+            </div>
+            <div class="avail" id="avail-grid" role="grid" aria-label="Weekly availability grid"></div>
+            <p class="field__hint avail__count" id="avail-count">0 hours selected</p>
+          </div>
+
+          <fieldset class="field">
+            <legend class="field__label">How often?</legend>
+            <label class="opt"><input type="radio" name="cadence" value="every two weeks" /><span>Every two weeks</span></label>
+            <label class="opt"><input type="radio" name="cadence" value="monthly" checked /><span>Monthly</span></label>
+            <label class="opt"><input type="radio" name="cadence" value="twice per quarter" /><span>Twice per quarter (aligned with the governance cycle)</span></label>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend class="field__label">How long?</legend>
+            <label class="opt"><input type="radio" name="duration" value="30 min" /><span>30 min</span></label>
+            <label class="opt"><input type="radio" name="duration" value="45 min" checked /><span>45 min</span></label>
+            <label class="opt"><input type="radio" name="duration" value="60 min" /><span>60 min</span></label>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend class="field__label">Preferred format</legend>
+            <label class="opt"><input type="radio" name="format" value="fully open discussion" /><span>Fully open discussion</span></label>
+            <label class="opt"><input type="radio" name="format" value="loose agenda, rotating host" checked /><span>Loose agenda, rotating host</span></label>
+            <label class="opt"><input type="radio" name="format" value="a mix of both" /><span>A mix of both</span></label>
+          </fieldset>
+
+          <div class="field">
+            <label class="field__label" for="f-topics"
+              >Topics you&rsquo;d bring <span class="field__hint">(optional)</span></label
+            >
+            <textarea
+              class="field__input"
+              id="f-topics"
+              name="topics"
+              rows="3"
+              placeholder="e.g. local meetup learnings, delegate workload, SCF submission feedback…"
+            ></textarea>
+          </div>
+
+          <fieldset class="field">
+            <legend class="field__label">
+              Willing to facilitate or take notes sometimes?
+              <span class="field__hint">(optional)</span>
+            </legend>
+            <label class="opt"><input type="radio" name="facilitate" value="yes" /><span>Yes</span></label>
+            <label class="opt"><input type="radio" name="facilitate" value="maybe" /><span>Maybe</span></label>
+            <label class="opt"><input type="radio" name="facilitate" value="no" /><span>No</span></label>
+          </fieldset>
+
+          <div class="form-actions">
+            <button class="btn btn--pixel" type="button" id="submit-response">
+              Submit response
+            </button>
+            <button class="btn btn--ghost" type="button" id="copy-response">
+              Copy as text
+            </button>
+          </div>
+          <p class="field__hint" id="copy-status" role="status"></p>
+
+          <div class="field output" id="output-wrap" hidden>
+            <label class="field__label" for="output">What was sent</label>
+            <textarea class="field__input output__text" id="output" readonly rows="12"></textarea>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p class="footer__pixel">MADE BY PILOTS, FOR PILOTS</p>
+      <nav class="footer__links" aria-label="Footer">
+        <a
+          href="https://stellar.gitbook.io/scf-handbook"
+          target="_blank"
+          rel="noopener"
+          >SCF Handbook</a
+        >
+        <a href="../">Back to site</a>
+      </nav>
+    </footer>
+
+    <script type="module" src="/src/survey.ts"></script>
+  </body>
+</html>

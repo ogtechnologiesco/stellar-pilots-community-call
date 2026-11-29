@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A recurring open community call for SCF Pilots — exchange ideas, share experiences, and surface topics that deserve broader governance discussion."
+    />
+    <title>Pilots Community Call — Stellar Community Fund</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        var t =
+          localStorage.getItem("theme") ||
+          (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <canvas id="starfield" aria-hidden="true"></canvas>
+
+    <header class="nav" id="nav">
+      <a class="nav__logo" href="#top" aria-label="Pilots Community Call home">
+        <span class="nav__logo-mark" aria-hidden="true"></span>
+        <span class="nav__logo-text">PILOTS<em>//</em>CALL</span>
+      </a>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="#why">Why</a>
+        <a href="#how">How it works</a>
+        <a href="#join">Join</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav__actions">
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle color theme"
+        >
+          <span class="theme-toggle__icon" aria-hidden="true"></span>
+        </button>
+        <a class="btn btn--pixel btn--sm" href="survey/">Take the survey</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero__inner">
+          <p class="hero__eyebrow reveal">
+            <span class="pixel-dot"></span>Stellar Community Fund · Verified Members
+          </p>
+          <h1 class="hero__title reveal">
+            Open space for<br />
+            <span class="pixel-word">Stellar Pilots</span><br />
+            to talk shop.
+          </h1>
+          <p class="hero__sub reveal">
+            A recurring community call where Pilots exchange ideas, share what
+            they&rsquo;re seeing in their projects and local communities, and
+            surface the topics that deserve the governance stage.
+          </p>
+          <div class="hero__cta reveal">
+            <a class="btn btn--pixel" href="survey/">Take the availability survey</a>
+            <a class="btn btn--ghost" href="#how">How it works<span aria-hidden="true">&nbsp;↓</span></a>
+          </div>
+          <ul class="hero__meta reveal" aria-label="Call format at a glance">
+            <li><strong>~45 min</strong><span>open floor</span></li>
+            <li><strong>Voice</strong><span>⬥｜verified panel</span></li>
+            <li><strong>Recurring</strong><span>set by survey</span></li>
+          </ul>
+        </div>
+        <div class="hero__scroll-hint" aria-hidden="true">
+          <span class="pixel-arrow">▼</span>
+        </div>
+      </section>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker__track" id="ticker-track">
+          <span>EXCHANGE IDEAS</span><i>✦</i>
+          <span>SHARE EXPERIENCES</span><i>✦</i>
+          <span>SURFACE TOPICS</span><i>✦</i>
+          <span>STRENGTHEN PARTICIPATION</span><i>✦</i>
+          <span>OPEN FLOOR</span><i>✦</i>
+          <span>NO SLIDES REQUIRED</span><i>✦</i>
+        </div>
+      </div>
+
+      <section class="section" id="why">
+        <p class="section__eyebrow reveal">// Why a community call?</p>
+        <h2 class="section__title reveal">
+          Governance gets the structure.<br />This gets the conversation.
+        </h2>
+        <div class="cards">
+          <article class="card reveal">
+            <div class="card__icon" data-icon="chat" aria-hidden="true"></div>
+            <h3>A space to talk</h3>
+            <p>
+              Not every idea fits in a forum thread. An open floor where Pilots
+              can share what&rsquo;s working — and what isn&rsquo;t — across
+              projects and local communities.
+            </p>
+          </article>
+          <article class="card reveal">
+            <div class="card__icon" data-icon="signal" aria-hidden="true"></div>
+            <h3>Signal for governance</h3>
+            <p>
+              Conversations surface the topics worth a broader governance
+              discussion — before the quarterly cycle locks them out.
+            </p>
+          </article>
+          <article class="card reveal">
+            <div class="card__icon" data-icon="crew" aria-hidden="true"></div>
+            <h3>Stronger together</h3>
+            <p>
+              Regular touchpoints build communication and participation across
+              the Pilot tier — especially for those who think better out loud.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="how">
+        <p class="section__eyebrow reveal">// How it works</p>
+        <h2 class="section__title reveal">Four steps. Zero new tooling.</h2>
+        <ol class="steps">
+          <li class="step reveal">
+            <span class="step__num">01</span>
+            <div>
+              <h3>We find a time</h3>
+              <p>
+                A short availability survey picks a recurring slot — or two
+                rotating slots — that works for the most Pilots across
+                timezones.
+              </p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step__num">02</span>
+            <div>
+              <h3>We meet in ⬥｜verified panel</h3>
+              <p>
+                The existing voice channel in the Stellar Dev Discord. No new
+                infrastructure, no invites to manage.
+              </p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step__num">03</span>
+            <div>
+              <h3>Open floor, light agenda</h3>
+              <p>
+                A thread collects topics beforehand; a rotating facilitator
+                keeps things moving. Bring a topic — or just listen.
+              </p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step__num">04</span>
+            <div>
+              <h3>Recap in #verified-panel</h3>
+              <p>
+                A short written summary goes to the channel so absent Pilots
+                can follow along — and good ideas get routed into formal
+                governance discussions.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section section--split" id="join">
+        <div class="section__left reveal">
+          <p class="section__eyebrow">// Mission control</p>
+          <h2 class="section__title">Get on the roster.</h2>
+          <p class="section__body">
+            The first call gets scheduled once the availability survey comes
+            back. If you hold the <strong>Pilot</strong> role, your input
+            decides the slot.
+          </p>
+          <div class="hero__cta">
+            <a class="btn btn--pixel" href="survey/" id="survey-link">Take the survey</a>
+            <a
+              class="btn btn--ghost"
+              href="https://stellar.gitbook.io/scf-handbook/governance/verified-members"
+              target="_blank"
+              rel="noopener"
+              >About Verified Members&nbsp;↗</a
+            >
+          </div>
+        </div>
+        <div class="section__right">
+          <ul class="badges">
+            <li class="badge reveal">Pilot tier</li>
+            <li class="badge reveal">Opt-in, always</li>
+            <li class="badge reveal">Listening counts</li>
+            <li class="badge reveal">No recordings by default</li>
+            <li class="badge reveal">Timezone-rotating slots</li>
+            <li class="badge reveal">Recap posted async</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <p class="section__eyebrow reveal">// FAQ</p>
+        <h2 class="section__title reveal">Quick answers.</h2>
+        <div class="faq" id="faq-list">
+          <details class="faq__item reveal">
+            <summary>Who can join?</summary>
+            <p>
+              The call is for <strong>Pilots</strong> — the top tier of SCF
+              Verified Members with delegate and governance authority. The
+              recap is posted in #verified-panel, which all verified tiers can
+              read.
+            </p>
+          </details>
+          <details class="faq__item reveal">
+            <summary>Is this an official governance meeting?</summary>
+            <p>
+              No — it complements the quarterly governance work. Track
+              discussions and deliberation meetings stay where they are; this
+              is the informal layer that helps topics find their way there.
+            </p>
+          </details>
+          <details class="faq__item reveal">
+            <summary>Do I have to speak or present?</summary>
+            <p>
+              No. Listening is a legitimate way to participate. If you do want
+              to raise something, the pre-call agenda thread is the place to
+              drop it.
+            </p>
+          </details>
+          <details class="faq__item reveal">
+            <summary>Will calls be recorded?</summary>
+            <p>
+              Not by default — the point is candid conversation. A written
+              recap captures the useful output for everyone else.
+            </p>
+          </details>
+          <details class="faq__item reveal">
+            <summary>When is the first call?</summary>
+            <p>
+              Once the availability survey closes. The slot that reaches the
+              most Pilots wins — watch #verified-panel for the announcement.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p class="footer__pixel">MADE BY PILOTS, FOR PILOTS</p>
+      <nav class="footer__links" aria-label="Footer">
+        <a
+          href="https://stellar.gitbook.io/scf-handbook"
+          target="_blank"
+          rel="noopener"
+          >SCF Handbook</a
+        >
+        <a href="https://stellar.org" target="_blank" rel="noopener">stellar.org</a>
+        <a href="#top">Back to top ↑</a>
+      </nav>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
