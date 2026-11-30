@@ -14,9 +14,9 @@ export default async (req: Request) => {
     );
   }
 
-  const { nonce, xdr } = newChallenge(address);
+  const { nonce, message } = newChallenge();
   const secure = url.protocol === "https:";
-  return new Response(JSON.stringify({ xdr }), {
+  return new Response(JSON.stringify({ message }), {
     status: 200,
     headers: {
       "content-type": "application/json",

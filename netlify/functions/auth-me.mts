@@ -4,7 +4,7 @@ export default async (req: Request) => {
   const s = getSession(req);
   if (!s) {
     return new Response(JSON.stringify({ user: null }), {
-      status: 401,
+      status: 200,
       headers: { "content-type": "application/json" },
     });
   }

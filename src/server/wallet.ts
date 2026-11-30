@@ -1,72 +1,52 @@
-// Wallet sign-in: a challenge transaction the user signs client-side.
-// The tx is a self manage_data no-op carrying the nonce — it is never
-// submitted, the signature itself is the proof of key control.
+// Wallet sign-in via SEP-53: the wallet signs a nonce message client-side
+// (no transaction involved — nothing is ever submitted), the signature
+// itself is the proof of key control.
 
-import {
-  Account,
-  BASE_FEE,
-  Keypair,
-  Networks,
-  Operation,
-  StrKey,
-  TransactionBuilder,
-} from "@stellar/stellar-sdk";
-import { randomBytes } from "crypto";
+import { Keypair, StrKey } from "@stellar/stellar-sdk";
+import { createHash, randomBytes } from "crypto";
 
-export function newChallenge(address: string) {
-  const nonce = randomBytes(12).toString("hex"); // 24 chars, fits manageData
-  const tx = new TransactionBuilder(new Account(address, "0"), {
-    fee: BASE_FEE,
-    networkPassphrase: Networks.PUBLIC,
-  })
-    .addOperation(
-      Operation.manageData({
-        name: "pcc-login",
-        value: `login:${nonce}`,
-        source: address,
-      }),
-    )
-    .setTimeout(600)
-    .build();
-  return { nonce, xdr: tx.toXDR() };
+export function newChallenge() {
+  const nonce = randomBytes(12).toString("hex");
+  return { nonce, message: `Pilots Community Call · login:${nonce}` };
 }
 
-// Returns the signing address when the signed challenge is valid.
+// Wallets return the SEP-53 signature base64-encoded; some return hex or a
+// raw byte array — normalize to the 64-byte ed25519 signature.
+function decodeSignature(sig: unknown): Buffer | null {
+  let bytes: Buffer | null = null;
+  if (typeof sig === "string") {
+    bytes = Buffer.from(sig, "base64");
+    if (bytes.length !== 64) bytes = Buffer.from(sig, "hex");
+  } else if (sig && typeof sig === "object") {
+    const data = (sig as { data?: number[] }).data;
+    if (Array.isArray(data)) bytes = Buffer.from(data);
+    else if (ArrayBuffer.isView(sig)) bytes = Buffer.from(sig.buffer);
+  }
+  return bytes && bytes.length === 64 ? bytes : null;
+}
+
+// Returns the signing address when the SEP-53 signature over the challenge
+// message is valid for it.
 export function verifyChallenge(
-  xdrB64: string,
+  address: string,
+  signature: unknown,
   expectedNonce: string,
 ): string | null {
-  let tx;
+  if (!StrKey.isValidEd25519PublicKey(address)) return null; // C-addresses: no classic sigs
+  const sig = decodeSignature(signature);
+  if (!sig) return null;
+
+  const message = `Pilots Community Call · login:${expectedNonce}`;
   try {
-    tx = TransactionBuilder.fromXDR(xdrB64, Networks.PUBLIC);
+    const kp = Keypair.fromPublicKey(address);
+    if (kp.verifyMessage(message, sig)) return address;
+    // Albedo's pre-SEP-53 scheme: ed25519 over sha256("<pubkey>:<message>").
+    // Both prove control of the key for this nonce-bound message.
+    const albedoDigest = createHash("sha256")
+      .update(`${address}:${message}`, "utf8")
+      .digest();
+    return kp.verify(albedoDigest, sig) ? address : null;
   } catch {
     return null;
   }
-  if (!("operations" in tx) || !("source" in tx)) return null; // fee-bump envelope
-  const op = tx.operations.find(
-    (o) => o.type === "manageData" && o.name === "pcc-login",
-  );
-  // manageData value decodes as a byte-keyed object — normalize to string
-  const raw = op && "value" in op ? op.value : undefined;
-  const value =
-    raw == null
-      ? undefined
-      : Buffer.isBuffer(raw)
-        ? raw.toString()
-        : Buffer.from(Object.values(raw as object)).toString();
-  if (value !== `login:${expectedNonce}`) return null;
-
-  const address = tx.source;
-  if (!StrKey.isValidEd25519PublicKey(address)) return null; // C-addresses: no classic sigs
-  const kp = Keypair.fromPublicKey(address);
-  const hash = tx.hash();
-  return tx.signatures.some((s) => {
-    try {
-      return kp.verify(hash, s.signature);
-    } catch {
-      return false;
-    }
-  })
-    ? address
-    : null;
 }

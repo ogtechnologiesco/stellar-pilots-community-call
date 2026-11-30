@@ -18,9 +18,9 @@ export default async (req: Request) => {
     });
   }
 
-  let xdr: string;
+  let body: { address?: string; signature?: unknown };
   try {
-    xdr = (await req.json()).xdr;
+    body = await req.json();
   } catch {
     return new Response(JSON.stringify({ error: "Invalid JSON" }), {
       status: 400,
@@ -28,7 +28,7 @@ export default async (req: Request) => {
     });
   }
 
-  const address = verifyChallenge(xdr, nonce);
+  const address = verifyChallenge(body.address ?? "", body.signature, nonce);
   if (!address) {
     return new Response(JSON.stringify({ error: "bad signature" }), {
       status: 401,

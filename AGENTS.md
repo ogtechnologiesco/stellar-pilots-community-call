@@ -42,12 +42,16 @@ Always verify changes with `npm run build` — it runs `tsc` over `src/` **and**
   stroopies token id, `session.w` = stellar address, `session.u` = the
   member's on-chain Discord handle (or short address fallback). Sign-in is
   wallet-only (`auth-wallet-challenge.mts` + `auth-wallet.mts`): the server
-  builds a `manage_data` challenge tx (`src/server/wallet.ts`), the client
-  signs it via Stellar Wallets Kit (`src/wallet.ts`, kit is
-  `@creit.tech/stellar-wallets-kit`), the server verifies the signature
-  over `tx.hash()` then resolves `token_of(address)` → `governance`
-  (`src/server/stroopies.ts`, `role === 3` = Pilot). The challenge tx is
-  never submitted; only classic G-addresses work. RPC reads are free
+  issues a nonce message (`src/server/wallet.ts`), the client signs it via
+  SEP-53 `signMessage` through Stellar Wallets Kit (`src/wallet.ts`, kit is
+  `@creit.tech/stellar-wallets-kit`), the server verifies the signature with
+  `Keypair.verifyMessage` then resolves `token_of(address)` → `governance`
+  (`src/server/stroopies.ts`, `role === 3` = Pilot). Nothing is submitted
+  on-chain; only classic G-addresses work, and wallets without
+  `signMessage` (e.g. Rabet) can't sign in. Albedo predates SEP-53: the
+  client calls `albedo.signMessage` directly when that module is picked and
+  the server additionally verifies its `sha256(pubkey + ':' + message)`
+  scheme. RPC reads are free
   simulations via `SOROBAN_RPC_URL`. Never trust `member_id`/`wallet`
   fields from request bodies — take them from the session. Member avatars:
   `/api/stroopy?id=N` serves the on-chain SVG.
