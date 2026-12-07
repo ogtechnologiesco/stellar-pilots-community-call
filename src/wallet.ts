@@ -6,14 +6,39 @@ import { Networks } from "@creit.tech/stellar-wallets-kit/types";
 
 let initDone = false;
 
+const wcProjectId = import.meta.env.VITE_WC_PROJECT_ID;
+
 async function getKit() {
-  const [{ StellarWalletsKit }, { defaultModules }] = await Promise.all([
-    import("@creit.tech/stellar-wallets-kit/sdk"),
-    import("@creit.tech/stellar-wallets-kit/modules/utils"),
-  ]);
+  const [{ StellarWalletsKit }, { defaultModules }, walletConnect] =
+    await Promise.all([
+      import("@creit.tech/stellar-wallets-kit/sdk"),
+      import("@creit.tech/stellar-wallets-kit/modules/utils"),
+      // Only pull in WalletConnect when a Reown project id is configured —
+      // it can't initialise without one, and it's the only path for mobile
+      // wallets (their in-app browsers and phones have no extension API).
+      wcProjectId
+        ? import("@creit.tech/stellar-wallets-kit/modules/wallet-connect")
+        : Promise.resolve(null),
+    ]);
   if (!initDone) {
     StellarWalletsKit.init({
-      modules: defaultModules(),
+      // Rabet can't sign messages, so offering it only leads to a failed login.
+      modules: [
+        ...defaultModules({ filterBy: (m) => m.productId !== "rabet" }),
+        ...(wcProjectId && walletConnect
+          ? [
+              new walletConnect.WalletConnectModule({
+                projectId: wcProjectId,
+                metadata: {
+                  name: "Pilots Community Call",
+                  description: "Stellar Pilots community call availability",
+                  url: location.origin,
+                  icons: [],
+                },
+              }),
+            ]
+          : []),
+      ],
       network: Networks.PUBLIC,
     });
     initDone = true;
@@ -34,6 +59,15 @@ function sigToBase64(sig: unknown): string {
 
 export async function loginWithWallet(): Promise<string | null> {
   try {
+    // Wallet in-app browsers (Varial/LOBSTR mobile) expose window.stellar with
+    // platform "mobile" — nothing can connect there except WalletConnect.
+    if (
+      !wcProjectId &&
+      (window as { stellar?: { platform?: string } }).stellar?.platform ===
+        "mobile"
+    )
+      return "open this page in a regular browser — wallet apps' built-in browser can't connect";
+
     const kit = await getKit();
     const { address } = await kit.authModal();
     if (!address) return "no wallet selected";
@@ -54,11 +88,13 @@ export async function loginWithWallet(): Promise<string | null> {
       const res = await albedo.signMessage({ message, pubkey: address });
       signature = res.message_signature;
     } else {
-      const { signedMessage } = await kit.signMessage(message, {
+      const { signedMessage, signerAddress } = await kit.signMessage(message, {
         networkPassphrase: Networks.PUBLIC,
         address,
       });
       if (!signedMessage) return "signature declined";
+      if (signerAddress && signerAddress !== address)
+        return "signed with a different account — retry with the same account selected in your wallet";
       signature = sigToBase64(signedMessage);
     }
 

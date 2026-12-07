@@ -59,6 +59,8 @@ export function clearSessionCookie(secure: boolean) {
 
 export function isAuthorized(s: Session | null): boolean {
   if (!s) return false;
+  // Wallet-only auth: reject legacy Discord sessions (sub = discord id, no w)
+  if (!s.sub.startsWith("wallet:") || !s.w) return false;
   if (process.env.STROOPIES_CONTRACT_ID && s.r !== true) return false;
   return true;
 }

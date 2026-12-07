@@ -30,7 +30,12 @@ export default async (req: Request) => {
 
   const address = verifyChallenge(body.address ?? "", body.signature, nonce);
   if (!address) {
-    return new Response(JSON.stringify({ error: "bad signature" }), {
+    return new Response(
+      JSON.stringify({
+        error:
+          "signature didn't verify — make sure your wallet is up to date and retry",
+      }),
+      {
       status: 401,
       headers: { "content-type": "application/json" },
     });

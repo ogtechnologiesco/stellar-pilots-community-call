@@ -22,9 +22,10 @@ and a dark/light theme toggle.
 - **Frontend**: Vite multi-page app, vanilla TypeScript, custom CSS (no framework)
 - **Backend**: Netlify Functions (`netlify/functions/`)
 - **Database**: MongoDB Atlas (`pilots_community_call.survey_responses`)
-- **Auth**: Stellar wallet sign-in (Wallets Kit + challenge-transaction
-  signature) with on-chain Pilot verification via the Stroopies membership
-  contract, then an HMAC-signed `HttpOnly` session cookie
+- **Auth**: Stellar wallet sign-in (Wallets Kit + off-chain challenge
+  message signature, SEP-53) with on-chain Pilot verification via the
+  Stroopies membership contract, then an HMAC-signed `HttpOnly` session
+  cookie. Nothing is ever submitted on-chain.
 
 ## Local development
 
@@ -47,6 +48,7 @@ npm run dev            # http://localhost:8888 (netlify dev: vite + functions)
 | `STROOPIES_CONTRACT_ID` | for login | Stroopies membership contract for on-chain Pilot verification (mainnet: `CDC5ZX53PWDPVS5AGZPHJ6WHFPB66AZFFEHK4NCFH2AR7ZZQUKOGJFGB`) |
 | `RESULTS_KEY` | optional | Shared key for `/results/` access without sign-in |
 | `SOROBAN_RPC_URL` | optional | Soroban RPC endpoint for Stroopies reads (default `https://mainnet.sorobanrpc.com`) |
+| `VITE_WC_PROJECT_ID` | optional | Reown/WalletConnect project ID (cloud.reown.com) — enables mobile wallet sign-in; public, baked into the bundle |
 
 Notes:
 
