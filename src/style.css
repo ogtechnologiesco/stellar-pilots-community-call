@@ -470,6 +470,19 @@ body {
   color: var(--gold);
 }
 
+.section__body a,
+.step p a {
+  color: var(--cyan);
+  text-decoration: none;
+  border-bottom: 2px solid var(--violet);
+}
+
+.section__body a:hover,
+.step p a:hover {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+}
+
 .section--split {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
@@ -697,6 +710,74 @@ body {
 
 .faq__item p strong {
   color: var(--ink);
+}
+
+/* ---------- Calendar ---------- */
+
+.cal {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: 1.25rem;
+}
+
+.cal__item {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  padding: 1.4rem 1.25rem;
+  text-align: center;
+  transition: transform 0.15s steps(3), border-color 0.15s, box-shadow 0.15s;
+}
+
+.cal__item:hover {
+  transform: translate(-3px, -3px);
+  border-color: var(--violet);
+  box-shadow: 6px 6px 0 var(--violet-deep);
+}
+
+.cal__item--next {
+  border-color: var(--gold);
+  box-shadow: 6px 6px 0 var(--violet-deep);
+}
+
+.cal__item--past {
+  opacity: 0.45;
+}
+
+.cal__tag {
+  font-family: var(--pixel-font);
+  font-size: 0.5rem;
+  color: var(--cyan);
+  text-transform: uppercase;
+}
+
+.cal__item--next .cal__tag {
+  color: var(--gold);
+}
+
+.cal__dow {
+  font-family: var(--mono-font);
+  color: var(--violet);
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  margin-top: 1rem;
+}
+
+.cal__date {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.cal__time {
+  font-family: var(--mono-font);
+  color: var(--gold);
+  font-size: 0.95rem;
+}
+
+.cal__local {
+  color: var(--ink-dim);
+  font-size: 0.8rem;
+  margin-top: 0.4rem;
 }
 
 /* ---------- Footer ---------- */
