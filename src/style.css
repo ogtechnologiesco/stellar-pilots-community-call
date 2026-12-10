@@ -780,6 +780,20 @@ body {
   margin-top: 0.4rem;
 }
 
+.cal__doc {
+  margin-top: 0.9rem;
+}
+
+.cal__doc a {
+  font-family: var(--mono-font);
+  font-size: 0.75rem;
+  color: var(--cyan);
+}
+
+.cal__doc a:hover {
+  color: var(--gold);
+}
+
 /* ---------- Footer ---------- */
 
 .footer {

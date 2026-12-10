@@ -5,13 +5,11 @@ import {
   onThemeChange,
 } from "./theme";
 import { initNavAuth, initVerifyModal } from "./auth";
-import { initCalendar } from "./calendar";
 
 initThemeToggle();
 initMobileNav();
 initNavAuth();
 initVerifyModal();
-initCalendar();
 
 /* ---------- Pixel starfield ---------- */
 

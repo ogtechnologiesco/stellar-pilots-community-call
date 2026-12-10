@@ -16,6 +16,7 @@ and a dark/light theme toggle.
 | `/` | Landing page — what the call is and how it works |
 | `/survey/` | Weekly availability grid (lettucemeet-style drag-to-paint) + call preferences. **Wallet sign-in required.** |
 | `/results/` | Overlaid availability heatmap + top-slot picks. Gated by wallet sign-in or a shared results key. |
+| `/calendar/` | Upcoming calls + links to agendas/minutes in `docs/`. **Wallet sign-in required.** |
 
 ## Stack
 
@@ -28,6 +29,8 @@ and a dark/light theme toggle.
   cookie. Nothing is ever submitted on-chain.
 
 ## Local development
+
+Requires **Node ≥ 22.13** (netlify-cli) — `.nvmrc` pins it, so `nvm use` works.
 
 ```sh
 npm install
@@ -71,6 +74,8 @@ functions from `netlify/functions/`, `/api/*` rewrites included).
 index.html            # landing
 survey/index.html     # survey page (clean URL /survey/)
 results/index.html    # results page (clean URL /results/)
+calendar/index.html   # calendar page (clean URL /calendar/)
+docs/                 # call agendas + minutes
 src/                  # client TS + CSS
 src/server/           # shared server helpers (session, discord API)
 netlify/functions/    # Netlify Functions (flat files only!)

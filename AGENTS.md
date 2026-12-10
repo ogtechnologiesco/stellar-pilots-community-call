@@ -5,8 +5,9 @@ Guidance for coding agents working in this repo.
 ## What this is
 
 Vite + TypeScript multi-page site for the Stellar Pilots Community Call:
-landing (`/`), Pilot-gated availability survey (`/survey/`), and results
-dashboard (`/results/`). Netlify Functions provide `/api/*` backed by MongoDB
+landing (`/`), Pilot-gated availability survey (`/survey/`), results
+dashboard (`/results/`), and Pilot-gated calendar (`/calendar/`). Call
+agendas and minutes live in `docs/` (linked from the calendar page). Netlify Functions provide `/api/*` backed by MongoDB
 Atlas; sign-in is Stellar wallet-based with on-chain Stroopies verification.
 
 ## Commands

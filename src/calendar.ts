@@ -1,87 +1,84 @@
-// Planned calls — injected only for signed-in users. Kickoff Thu Dec 17
-// 2026, then the same biweekly Thursday slot (14:00 UTC) through Jan–Feb
-// 2027 in the ⬥｜verified panel voice channel.
+// Calendar page — upcoming calls for signed-in Pilots, each linked to its
+// agenda (or minutes, once past) in the repo's docs/ folder. Kickoff Thu
+// Dec 17 2026 in the ⬥｜verified panel voice channel.
 
-import { getSessionUser } from "./auth";
+import { initMobileNav, initThemeToggle } from "./theme";
+import { getSessionUser, initNavAuth, initVerifyModal } from "./auth";
 
-const MEETINGS = [
-  { iso: "2026-12-17T14:00:00Z", tag: "kickoff" },
-  { iso: "2027-01-14T14:00:00Z", tag: "biweekly" },
-  { iso: "2027-01-28T14:00:00Z", tag: "biweekly" },
-  { iso: "2027-02-11T14:00:00Z", tag: "biweekly" },
-  { iso: "2027-02-25T14:00:00Z", tag: "biweekly" },
-];
+initThemeToggle();
+initMobileNav();
+initNavAuth();
+initVerifyModal();
 
-export function initCalendar() {
-  getSessionUser().then((u) => {
-    if (!u) return;
-    const join = document.getElementById("join");
-    if (!join) return;
+const nav = document.getElementById("nav")!;
+window.addEventListener(
+  "scroll",
+  () => nav.classList.toggle("nav--scrolled", window.scrollY > 40),
+  { passive: true },
+);
 
-    const now = Date.now();
-    const nextIdx = MEETINGS.findIndex(
-      (m) => new Date(m.iso).getTime() > now,
-    );
+const DOCS =
+  "https://github.com/ogtechnologiesco/stellar-pilots-community-call/blob/main/docs";
 
-    const section = document.createElement("section");
-    section.className = "section reveal";
-    section.id = "calendar";
-    section.innerHTML = `
-      <p class="section__eyebrow">// Calendar</p>
-      <h2 class="section__title">Upcoming calls.</h2>
-      <p class="section__body">
-        Thursdays at <strong>14:00 UTC</strong> in the
-        <a
-          href="https://discord.com/channels/897514728459468821/1144254446629572629"
-          target="_blank"
-          rel="noopener"
-          ><strong>⬥｜verified panel</strong> voice channel</a
-        >
-        on the Stellar Dev Discord — your local time shown beneath each date.
-      </p>
-      <div class="cal">
-        ${MEETINGS.map((m, i) => {
-          const d = new Date(m.iso);
-          const past = d.getTime() <= now;
-          const isNext = i === nextIdx;
-          const cls = `cal__item${past ? " cal__item--past" : ""}${
-            isNext ? " cal__item--next" : ""
-          }`;
-          const dow = d
-            .toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short" })
-            .toUpperCase();
-          const date = d.toLocaleDateString("en-US", {
-            timeZone: "UTC",
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          });
-          const local = d.toLocaleString(undefined, {
-            weekday: "short",
-            month: "short",
-            day: "numeric",
-            hour: "numeric",
-            minute: "2-digit",
-            timeZoneName: "short",
-          });
-          return `<article class="${cls}">
-            <p class="cal__tag">${isNext ? "next · " : ""}${m.tag}</p>
-            <p class="cal__dow">${dow}</p>
-            <p class="cal__date">${date}</p>
-            <p class="cal__time">14:00 UTC</p>
-            <p class="cal__local">your time:<br />${local}</p>
-          </article>`;
-        }).join("")}
-      </div>`;
-    join.before(section);
-    requestAnimationFrame(() => section.classList.add("revealed"));
+const MEETINGS = [{ iso: "2026-12-17T14:00:00Z", tag: "kickoff" }];
 
-    document
-      .getElementById("nav-links")
-      ?.querySelector('a[href="#join"]')
-      ?.insertAdjacentHTML(
-        "beforebegin",
-        '<a href="#calendar">Calendar</a>',
-      );
-  });
+getSessionUser().then((u) => {
+  if (!u || u.pilot === false) {
+    if (u?.pilot === false) {
+      const body = document.querySelector("#login-gate .section__body");
+      if (body) {
+        body.textContent =
+          "Your membership doesn't have the Pilot role — check stroopies.org for your status.";
+      }
+    }
+    document.documentElement.dataset.auth = "denied";
+    return;
+  }
+  document.documentElement.dataset.auth = "ok";
+  renderMeetings();
+});
+
+function renderMeetings() {
+  const grid = document.getElementById("cal-grid");
+  if (!grid) return;
+
+  const now = Date.now();
+  const nextIdx = MEETINGS.findIndex((m) => new Date(m.iso).getTime() > now);
+
+  grid.innerHTML = MEETINGS.map((m, i) => {
+    const d = new Date(m.iso);
+    const past = d.getTime() <= now;
+    const isNext = i === nextIdx;
+    const cls = `cal__item${past ? " cal__item--past" : ""}${
+      isNext ? " cal__item--next" : ""
+    }`;
+    const dow = d
+      .toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short" })
+      .toUpperCase();
+    const date = d.toLocaleDateString("en-US", {
+      timeZone: "UTC",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+    const local = d.toLocaleString(undefined, {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZoneName: "short",
+    });
+    const doc = past
+      ? `<a href="${DOCS}/minutes/${m.iso.slice(0, 10)}.md" target="_blank" rel="noopener">minutes →</a>`
+      : `<a href="${DOCS}/agendas/${m.iso.slice(0, 10)}.md" target="_blank" rel="noopener">agenda →</a>`;
+    return `<article class="${cls}">
+      <p class="cal__tag">${isNext ? "next · " : ""}${m.tag}</p>
+      <p class="cal__dow">${dow}</p>
+      <p class="cal__date">${date}</p>
+      <p class="cal__time">14:00 UTC</p>
+      <p class="cal__local">your time:<br />${local}</p>
+      <p class="cal__doc">${doc}</p>
+    </article>`;
+  }).join("");
 }
