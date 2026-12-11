@@ -1,6 +1,6 @@
 // Calendar page — upcoming calls for signed-in Pilots, each linked to its
-// agenda (or minutes, once past) in the repo's docs/ folder. Kickoff Thu
-// Dec 17 2026 in the ⬥｜verified panel voice channel.
+// agenda (or minutes, once past) in the repo's docs/ folder. Kickoff Mon
+// Dec 21 2026 in the ⬥｜verified panel voice channel.
 
 import { initMobileNav, initThemeToggle } from "./theme";
 import { getSessionUser, initNavAuth, initVerifyModal } from "./auth";
@@ -20,7 +20,7 @@ window.addEventListener(
 const DOCS =
   "https://github.com/ogtechnologiesco/stellar-pilots-community-call/blob/main/docs";
 
-const MEETINGS = [{ iso: "2026-12-17T14:00:00Z", tag: "kickoff" }];
+const MEETINGS = [{ iso: "2026-12-21T14:00:00Z", tag: "kickoff" }];
 
 getSessionUser().then((u) => {
   if (!u || u.pilot === false) {
