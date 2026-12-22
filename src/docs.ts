@@ -46,6 +46,11 @@ export function docDate(name: string): string | null {
 }
 
 function firstHeading(md: string): string | null {
+  // When a doc opens with two consecutive headings (e.g. an org title then
+  // the real doc title), join them — a bare "Stellar Pilots Call" alone is
+  // too generic to tell documents apart.
+  const pair = md.match(/^#{1,2}\s+(.+?)\s*\r?\n#{1,2}\s+(.+?)\s*$/m);
+  if (pair) return `${pair[1].trim()} — ${pair[2].trim()}`;
   return md.match(/^#{1,2}\s+(.+)$/m)?.[1]?.trim() ?? null;
 }
 

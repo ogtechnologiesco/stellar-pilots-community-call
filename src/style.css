@@ -869,8 +869,14 @@ body {
   font-size: 1.05rem;
 }
 
+.doc__body h3 {
+  font-size: 0.95rem;
+  color: var(--gold);
+}
+
 .doc__body h1:first-child,
-.doc__body h2:first-child {
+.doc__body h2:first-child,
+.doc__body h3:first-child {
   margin-top: 0;
 }
 
@@ -914,6 +920,65 @@ body {
   border: none;
   border-top: 2px solid var(--border);
   margin: 1.5rem 0;
+}
+
+.doc__body blockquote {
+  border-left: 3px solid var(--violet);
+  padding-left: 1rem;
+  margin: 0.8rem 0;
+  color: var(--ink-dim);
+}
+
+.doc__body pre {
+  background: var(--bg);
+  border: 2px solid var(--border);
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 0.8rem 0;
+}
+
+.doc__body pre code {
+  color: var(--ink);
+}
+
+.doc__body img {
+  max-width: 100%;
+}
+
+.doc__body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+
+.doc__body th,
+.doc__body td {
+  border: 2px solid var(--border);
+  padding: 0.55rem 0.8rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.doc__body th[align="right"],
+.doc__body td[align="right"] {
+  text-align: right;
+}
+
+.doc__body th[align="center"],
+.doc__body td[align="center"] {
+  text-align: center;
+}
+
+.doc__body th {
+  font-family: var(--mono-font);
+  font-size: 0.75rem;
+  color: var(--gold);
+  background: var(--bg);
+}
+
+.doc__body td {
+  color: var(--ink-dim);
 }
 
 .doc__meta {

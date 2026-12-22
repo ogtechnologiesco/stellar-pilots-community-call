@@ -100,7 +100,7 @@ The following follow-ups were identified during the discussion. They reflect the
 | 1 | Review whether the public-goods submission process is limited to Pilots and consider the questions raised about infrastructure support and voting. | Emir |
 | 2 | Contact Elizabeth to share feedback or comments relevant to the Slingshot surveys and improvement process. | Not specified |
 | 3 | Contact Pedro to discuss PQC, education, ZK, business validation, ideal customer profile, and traction. | Olvis |
-| 4 | Update the Stellar Pilots Call survey to identify the preferred day for the January meeting. | Not specified |
+| 4 | Update the Stellar Pilots Call survey to identify the preferred day for the January meeting. | Olvis |
 
 ## 6. Next meeting
 

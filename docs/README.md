@@ -5,12 +5,13 @@ Agendas and minutes for the Stellar Pilots Community Call live here.
 ## Structure
 
 ```
-agendas/   # pre-call agenda, one file per call: YYYY-MM-DD.md
-minutes/   # post-call minutes, one file per call: YYYY-MM-DD.md
+agendas/   # pre-call agenda, one file per call
+minutes/   # post-call minutes, one file per call
 ```
 
-File names use the call date in UTC (`YYYY-MM-DD.md`) so they sort
-chronologically.
+File names must **end with the call date in UTC** (`YYYY-MM-DD.md`, or
+`<prefix>_YYYY-MM-DD.md`) — that's what links each doc to its call and
+keeps them sorting chronologically.
 
 ## Conventions
 
