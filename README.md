@@ -14,15 +14,17 @@ and a dark/light theme toggle.
 | Route | Purpose |
 | --- | --- |
 | `/` | Landing page — what the call is and how it works |
-| `/survey/` | Weekly availability grid (lettucemeet-style drag-to-paint) + call preferences. **Wallet sign-in required.** |
-| `/results/` | Overlaid availability heatmap + top-slot picks. Gated by wallet sign-in or a shared results key. |
-| `/calendar/` | Upcoming calls + links to agendas/minutes in `docs/`. **Wallet sign-in required.** |
+| `/survey/` | Next-call scheduling survey — candidate dates, cadence, topics. **Wallet sign-in required.** |
+| `/results/` | Round 1: availability heatmap from the kickoff scheduling. Round 2: date/cadence tallies + topics. Gated by wallet sign-in or a shared results key. |
+| `/calendar/` | Upcoming calls + add-to-calendar (.ics/Google) + links to agendas/minutes in `docs/`. **Wallet sign-in required.** |
+| `/profile/` | Membership card + reminder email field. **Wallet sign-in required.** |
 
 ## Stack
 
 - **Frontend**: Vite multi-page app, vanilla TypeScript, custom CSS (no framework)
 - **Backend**: Netlify Functions (`netlify/functions/`)
-- **Database**: MongoDB Atlas (`pilots_community_call.survey_responses`)
+- **Database**: MongoDB Atlas (`pilots_community_call` — `survey_responses`,
+  `schedule_responses`, `profiles`)
 - **Auth**: Stellar wallet sign-in (Wallets Kit + off-chain challenge
   message signature, SEP-53) with on-chain Pilot verification via the
   Stroopies membership contract, then an HMAC-signed `HttpOnly` session

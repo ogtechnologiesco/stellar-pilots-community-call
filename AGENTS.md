@@ -6,8 +6,9 @@ Guidance for coding agents working in this repo.
 
 Vite + TypeScript multi-page site for the Stellar Pilots Community Call:
 landing (`/`), Pilot-gated availability survey (`/survey/`), results
-dashboard (`/results/`), and Pilot-gated calendar (`/calendar/`). Call
-agendas and minutes live in `docs/` (linked from the calendar page). Netlify Functions provide `/api/*` backed by MongoDB
+dashboard (`/results/`), Pilot-gated calendar (`/calendar/`), and profile
+(`/profile/`). Call agendas and minutes live in `docs/` (linked from the
+calendar page). Netlify Functions provide `/api/*` backed by MongoDB
 Atlas; sign-in is Stellar wallet-based with on-chain Stroopies verification.
 
 ## Commands
@@ -42,7 +43,9 @@ Always verify changes with `npm run build` — it runs `tsc` over `src/` **and**
   `getSession(req)` returns it; `session.r` = Pilot, `session.t` =
   stroopies token id, `session.w` = stellar address, `session.u` = the
   member's on-chain Discord handle (or short address fallback). Sign-in is
-  wallet-only (`auth-wallet-challenge.mts` + `auth-wallet.mts`): the server
+  wallet-only (`auth-wallet-challenge.mts` + `auth-wallet.mts`): the signed-in nav chip is a
+dropdown (`authChipHtml` in `src/auth.ts`) with Profile + Log out links; the
+server
   issues a nonce message (`src/server/wallet.ts`), the client signs it via
   SEP-53 `signMessage` through Stellar Wallets Kit (`src/wallet.ts`, kit is
   `@creit.tech/stellar-wallets-kit`), the server verifies the signature with
@@ -60,8 +63,11 @@ Always verify changes with `npm run build` — it runs `tsc` over `src/` **and**
   inline head script to avoid a theme flash; CSS vars under
   `:root[data-theme="light"]`. The starfield canvas swaps palettes via the
   `themechange` event.
-- **localStorage keys**: `theme`, `pcc-availability`, `pcc-survey-fields`,
-  `pcc-results-key`.
+- **localStorage keys**: `theme`, `pcc-schedule-fields`, `pcc-results-key`.
+- **Collections** (`pilots_community_call` db): `survey_responses` (round 1,
+  kickoff availability — read-only legacy data), `schedule_responses` (round
+  2: next dates + cadence + topics, via `/api/schedule`), `profiles`
+  (reminder emails, via `/api/profile`).
 
 ## Style
 

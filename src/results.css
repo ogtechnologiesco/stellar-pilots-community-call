@@ -66,6 +66,49 @@
   font-size: 1.4rem;
 }
 
+.responses-title--first {
+  margin-top: 0;
+}
+
+/* round-2 tally bars */
+
+.tally {
+  margin: 1.5rem 0 2.5rem;
+}
+
+.tally__row {
+  display: grid;
+  grid-template-columns: 130px 1fr 48px;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+}
+
+.tally__label {
+  font-family: var(--mono-font);
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+}
+
+.tally__bar {
+  height: 10px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+}
+
+.tally__bar i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+
+.tally__n {
+  font-family: var(--mono-font);
+  font-size: 0.78rem;
+  color: var(--gold);
+  text-align: right;
+}
+
 .resp-list {
   display: flex;
   flex-direction: column;

@@ -43,118 +43,51 @@ window.addEventListener(
   { passive: true },
 );
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const HOURS = 24;
-const STORE_KEY = "pcc-availability";
-const FORM_KEY = "pcc-survey-fields";
-
+const FORM_KEY = "pcc-schedule-fields";
 const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-document.getElementById("tz-hint")!.textContent =
-  `— times in your timezone (${tz})`;
 
-/* ---------- Availability grid ---------- */
+/* ---------- Candidate next-call dates ---------- */
 
-let selected = new Set<string>(
-  JSON.parse(localStorage.getItem(STORE_KEY) ?? "[]"),
-);
+// Edit this list to change the offered slots — all 14:00 UTC, Mon + Thu
+// over two weeks starting the week of Jan 18, 2027.
+const CANDIDATE_DATES = [
+  "2027-01-18T14:00:00Z",
+  "2027-01-21T14:00:00Z",
+  "2027-01-25T14:00:00Z",
+  "2027-01-28T14:00:00Z",
+];
 
-const grid = document.getElementById("avail-grid")!;
-const countEl = document.getElementById("avail-count")!;
-const cells = new Map<string, HTMLElement>();
+const datesGrid = document.getElementById("dates-grid")!;
 
-// header row: empty corner + day names
-grid.appendChild(document.createElement("div"));
-for (const day of DAYS) {
-  const head = document.createElement("div");
-  head.className = "avail__head";
-  head.textContent = day;
-  grid.appendChild(head);
-}
-
-for (let h = 0; h < HOURS; h++) {
-  const label = document.createElement("div");
-  label.className = "avail__label";
-  label.textContent = `${String(h).padStart(2, "0")}:00`;
-  grid.appendChild(label);
-
-  for (let d = 0; d < DAYS.length; d++) {
-    const key = `${d}-${h}`;
-    const cell = document.createElement("div");
-    cell.className = "cell";
-    cell.dataset.key = key;
-    cell.setAttribute("role", "gridcell");
-    if (selected.has(key)) cell.classList.add("cell--on");
-    cells.set(key, cell);
-    grid.appendChild(cell);
-  }
-}
-
-function updateCount() {
-  const n = selected.size;
-  countEl.textContent = `${n} hour${n === 1 ? "" : "s"} selected`;
-  localStorage.setItem(STORE_KEY, JSON.stringify([...selected]));
-}
-updateCount();
-
-/* drag-to-paint */
-let painting = false;
-let paintOn = true;
-
-function apply(key: string, on: boolean) {
-  if (on === selected.has(key)) return;
-  if (on) selected.add(key);
-  else selected.delete(key);
-  cells.get(key)!.classList.toggle("cell--on", on);
-  updateCount();
-}
-
-grid.addEventListener("pointerdown", (e) => {
-  const cell = (e.target as HTMLElement).closest<HTMLElement>(".cell");
-  if (!cell) return;
-  e.preventDefault();
-  painting = true;
-  paintOn = !selected.has(cell.dataset.key!);
-  apply(cell.dataset.key!, paintOn);
-});
-
-grid.addEventListener("pointerover", (e) => {
-  if (!painting) return;
-  const cell = (e.target as HTMLElement).closest<HTMLElement>(".cell");
-  if (cell) apply(cell.dataset.key!, paintOn);
-});
-
-window.addEventListener("pointerup", () => (painting = false));
-
-/* presets */
-const PRESETS: Record<string, string[]> = {
-  "weekday-evenings": range(0, 5, 17, 22),
-  "weekday-mornings": range(0, 5, 9, 12),
-  "weekend-days": range(5, 7, 9, 18),
-  clear: [],
-};
-
-function range(dStart: number, dEnd: number, hStart: number, hEnd: number) {
-  const out: string[] = [];
-  for (let d = dStart; d < dEnd; d++)
-    for (let h = hStart; h < hEnd; h++) out.push(`${d}-${h}`);
-  return out;
-}
-
-document.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const preset = btn.dataset.preset!;
-    if (preset === "clear") {
-      selected.clear();
-      cells.forEach((c) => c.classList.remove("cell--on"));
-    } else {
-      for (const key of PRESETS[preset]) {
-        selected.add(key);
-        cells.get(key)!.classList.add("cell--on");
-      }
-    }
-    updateCount();
+function dateLabel(iso: string) {
+  const d = new Date(iso);
+  const utc = d.toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
   });
-});
+  const local = d.toLocaleString(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  });
+  return `${utc} · ${local} your time`;
+}
+
+datesGrid.innerHTML = CANDIDATE_DATES.map(
+  (iso, i) => `
+  <label class="opt opt--date">
+    <input type="checkbox" name="date-${i}" value="${iso}" />
+    <span>${dateLabel(iso)}</span>
+  </label>`,
+).join("");
+
+function checkedDates(): string[] {
+  return [
+    ...datesGrid.querySelectorAll<HTMLInputElement>("input:checked"),
+  ].map((el) => el.value);
+}
 
 /* ---------- Form field persistence ---------- */
 
@@ -164,11 +97,11 @@ const savedFields: Record<string, string> = JSON.parse(
 );
 
 form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-  "input[type='text'], textarea, input[type='radio']",
+  "input[type='text'], textarea, input[type='radio'], input[type='checkbox']",
 ).forEach((el) => {
   const saved = savedFields[el.name];
   if (saved !== undefined) {
-    if (el instanceof HTMLInputElement && el.type === "radio") {
+    if (el instanceof HTMLInputElement && el.type !== "text") {
       el.checked = el.value === saved;
     } else {
       el.value = saved;
@@ -179,35 +112,19 @@ form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
 form.addEventListener("input", (e) => {
   const el = e.target as HTMLInputElement | HTMLTextAreaElement;
   if (!el.name) return;
-  if (el instanceof HTMLInputElement && el.type === "radio" && !el.checked) return;
+  if (el instanceof HTMLInputElement) {
+    if (el.type === "radio" && !el.checked) return;
+    if (el.type === "checkbox") {
+      savedFields[el.name] = el.checked ? el.value : "";
+      localStorage.setItem(FORM_KEY, JSON.stringify(savedFields));
+      return;
+    }
+  }
   savedFields[el.name] = el.value;
   localStorage.setItem(FORM_KEY, JSON.stringify(savedFields));
 });
 
 /* ---------- Serialization + copy ---------- */
-
-function dayRanges(d: number): string[] {
-  const hours = [...selected]
-    .filter((k) => Number(k.split("-")[0]) === d)
-    .map((k) => Number(k.split("-")[1]))
-    .sort((a, b) => a - b);
-
-  const ranges: string[] = [];
-  let start = -1;
-  let prev = -1;
-  for (const h of hours) {
-    if (h !== prev + 1 && start >= 0) {
-      ranges.push(`${pad(start)}:00–${pad(prev + 1)}:00`);
-      start = h;
-    }
-    if (start < 0) start = h;
-    prev = h;
-  }
-  if (start >= 0) ranges.push(`${pad(start)}:00–${pad(prev + 1)}:00`);
-  return ranges;
-}
-
-const pad = (n: number) => String(n).padStart(2, "0");
 
 function radioValue(name: string): string {
   const el = form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`);
@@ -222,22 +139,18 @@ function buildPayload() {
     document.getElementById("f-topics") as HTMLTextAreaElement
   ).value.trim();
 
-  const availability = [...selected].sort();
-
-  const availLines = DAYS.map((day, d) => {
-    const r = dayRanges(d);
-    return r.length ? `  ${day}: ${r.join(", ")}` : null;
-  }).filter(Boolean);
+  const dates = checkedDates();
+  const dateLines = dates.map(
+    (iso) => `  ${new Date(iso).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" })} 14:00 UTC`,
+  );
 
   const summary = [
-    "PILOTS COMMUNITY CALL — AVAILABILITY",
+    "PILOTS COMMUNITY CALL — NEXT CALLS",
     `Handle: ${handle || "—"}`,
     `Timezone: ${tz}`,
-    "Availability (local):",
-    ...(availLines.length ? availLines : ["  (none selected)"]),
+    "Dates I can make (14:00 UTC):",
+    ...(dateLines.length ? dateLines : ["  (none selected)"]),
     `Cadence: ${radioValue("cadence")}`,
-    `Duration: ${radioValue("duration")}`,
-    `Format: ${radioValue("format")}`,
     `Topics: ${topics || "—"}`,
     `Facilitate/notes: ${radioValue("facilitate")}`,
   ].join("\n");
@@ -245,10 +158,8 @@ function buildPayload() {
   return {
     handle,
     timezone: tz,
-    availability,
+    dates,
     cadence: radioValue("cadence"),
-    duration: radioValue("duration"),
-    format: radioValue("format"),
     topics,
     facilitate: radioValue("facilitate"),
     summary,
@@ -273,7 +184,7 @@ submitBtn.addEventListener("click", async () => {
   submitBtn.setAttribute("disabled", "");
 
   try {
-    const res = await fetch("/api/responses", {
+    const res = await fetch("/api/schedule", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),

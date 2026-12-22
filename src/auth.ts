@@ -37,10 +37,16 @@ export function authChipHtml(u: SessionUser) {
       : "";
   return `
     <span class="auth-chip">
-      ${avatar}
-      <span class="auth-chip__name">${escHtml(u.username)}</span>
-      ${badge}
-      <button class="auth-chip__logout" type="button" data-logout>log out</button>
+      <button class="auth-chip__toggle" type="button" aria-haspopup="true" aria-expanded="false">
+        ${avatar}
+        <span class="auth-chip__name">${escHtml(u.username)}</span>
+        ${badge}
+        <span class="auth-chip__caret" aria-hidden="true">▾</span>
+      </button>
+      <span class="auth-chip__menu" role="menu">
+        <a class="auth-chip__item" href="/profile/" role="menuitem">Profile</a>
+        <button class="auth-chip__item auth-chip__logout" type="button" data-logout role="menuitem">Log out</button>
+      </span>
     </span>`;
 }
 
@@ -120,6 +126,36 @@ function walletError(msg: string) {
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 5000);
 }
+
+// Auth chip dropdown — toggle on click, close on outside click / Escape.
+document.addEventListener("click", (e) => {
+  const t = e.target as HTMLElement;
+  const toggle = t.closest(".auth-chip__toggle");
+  if (toggle) {
+    const chip = toggle.closest(".auth-chip");
+    const open = chip?.classList.toggle("auth-chip--open");
+    toggle.setAttribute("aria-expanded", String(!!open));
+    return;
+  }
+  if (!t.closest(".auth-chip")) {
+    document.querySelectorAll(".auth-chip--open").forEach((c) => {
+      c.classList.remove("auth-chip--open");
+      c
+        .querySelector(".auth-chip__toggle")
+        ?.setAttribute("aria-expanded", "false");
+    });
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  document.querySelectorAll(".auth-chip--open").forEach((c) => {
+    c.classList.remove("auth-chip--open");
+    c
+      .querySelector(".auth-chip__toggle")
+      ?.setAttribute("aria-expanded", "false");
+  });
+});
 
 document.addEventListener("click", async (e) => {
   const el = e.target as HTMLElement;

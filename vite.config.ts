@@ -9,6 +9,7 @@ export default defineConfig({
         survey: resolve(__dirname, "survey/index.html"),
         results: resolve(__dirname, "results/index.html"),
         calendar: resolve(__dirname, "calendar/index.html"),
+        profile: resolve(__dirname, "profile/index.html"),
       },
     },
   },

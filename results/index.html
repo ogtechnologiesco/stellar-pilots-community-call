@@ -67,10 +67,11 @@
     <main>
       <section class="section survey-hero">
         <p class="section__eyebrow">// Results</p>
-        <h1 class="section__title">Where the grids overlap.</h1>
+        <h1 class="section__title">Where the votes land.</h1>
         <p class="section__body" id="results-sub">
-          Everyone&rsquo;s painted hours converted into one timezone and stacked.
-          Brighter cells = more Pilots available.
+          Round 1 painted the hours that picked the Dec 21 kickoff — brighter
+          cells = more Pilots available. Round 2 sets the next dates and
+          cadence.
         </p>
       </section>
 
@@ -93,13 +94,24 @@
           </div>
         </div>
 
+        <h2 class="section__title responses-title responses-title--first">Round 1 — kickoff scheduling</h2>
+        <p class="field__hint">The availability overlap that picked the Dec 21, 2026 call.</p>
+
         <div class="best" id="best-slots"></div>
 
         <div class="avail" id="heat-grid" aria-label="Availability heatmap"></div>
         <p class="field__hint avail__count" id="heat-tz-label"></p>
 
-        <h2 class="section__title responses-title">Responses</h2>
         <div class="resp-list" id="resp-list"></div>
+
+        <h2 class="section__title responses-title">Round 2 — next calls</h2>
+        <p class="field__hint">Dates and cadence for the calls after kickoff, plus the topics Pilots would bring.</p>
+        <p class="results-count" id="schedule-count"></p>
+
+        <div class="tally" id="tally-dates"></div>
+        <div class="tally" id="tally-cadence"></div>
+
+        <div class="resp-list" id="resp2-list"></div>
       </section>
     </main>
 

@@ -191,3 +191,15 @@ textarea.field__input {
   opacity: 0.5;
   pointer-events: none;
 }
+
+/* ---------- Candidate dates ---------- */
+
+.dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 0 2rem;
+}
+
+.opt--date {
+  padding: 0.6rem 0;
+}

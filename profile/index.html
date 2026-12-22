@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta
+      name="description"
+      content="Your Stellar Pilots Community Call profile — membership details and call reminder email."
+    />
+    <title>Profile — Pilots Community Call</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/survey.css" />
+    <link rel="stylesheet" href="/src/results.css" />
+    <script>
+      (function () {
+        var t =
+          localStorage.getItem("theme") ||
+          (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.dataset.theme = t;
+        document.documentElement.dataset.auth = "pending";
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="nav" id="nav">
+      <a class="nav__logo" href="../" aria-label="Pilots Community Call home">
+        <span class="nav__logo-mark" aria-hidden="true"></span>
+        <span class="nav__logo-text">PILOTS<em>//</em>CALL</span>
+      </a>
+      <nav class="nav__links" id="nav-links" aria-label="Primary">
+        <a href="../#why">Why</a>
+        <a href="../#how">How it works</a>
+        <a href="../calendar/">Calendar</a>
+        <a href="../#join">Join</a>
+        <a href="../#faq">FAQ</a>
+      </nav>
+      <div class="nav__actions">
+        <button
+          class="nav-toggle"
+          id="nav-toggle"
+          type="button"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="nav-links"
+        >
+          <span aria-hidden="true"></span>
+        </button>
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle color theme"
+        >
+          <span class="theme-toggle__icon" aria-hidden="true"></span>
+        </button>
+        <span class="nav-auth" id="nav-auth"></span>
+        <a class="btn btn--pixel btn--sm" href="../survey/">Take the survey</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="section survey-hero">
+        <p class="section__eyebrow">// Profile</p>
+        <h1 class="section__title">Your pilot card.</h1>
+        <p class="section__body">
+          Your on-chain membership, plus an email so we can ping you before
+          each call.
+        </p>
+      </section>
+
+      <section class="section">
+        <div class="profile">
+          <div class="profile__who" id="profile-who"></div>
+          <div class="resp__grid profile__meta" id="profile-meta"></div>
+
+          <form class="profile__form" id="profile-form" onsubmit="return false">
+            <label class="field__label" for="f-email"
+              >Email for call reminders</label
+            >
+            <div class="profile__row">
+              <input
+                class="field__input"
+                id="f-email"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+              />
+              <button class="btn btn--pixel btn--sm" type="submit" id="profile-save">
+                Save
+              </button>
+            </div>
+            <p class="field__hint" id="profile-status" role="status"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <section id="login-gate">
+      <p class="hero__eyebrow">
+        <span class="pixel-dot"></span>Verified members only
+      </p>
+      <h1 class="section__title">Login required.</h1>
+      <p class="section__body">
+        Your profile is tied to your membership. Sign in with your Stellar
+        wallet — membership is verified on-chain via Stroopies.
+      </p>
+      <div class="hero__cta">
+        <button class="btn btn--pixel" type="button" data-wallet-login>
+          Sign in with Wallet
+        </button>
+      </div>
+      <p class="field__hint" id="gate-error" role="alert"></p>
+    </section>
+
+    <footer class="footer">
+      <p class="footer__pixel">MADE BY PILOTS, FOR PILOTS</p>
+      <nav class="footer__links" aria-label="Footer">
+        <a
+          href="https://stellar.gitbook.io/scf-handbook"
+          target="_blank"
+          rel="noopener"
+          >SCF Handbook</a
+        >
+        <a href="https://stroopies.org/" target="_blank" rel="noopener">Participants</a>
+        <a href="../">Back to site</a>
+        <a href="../calendar/">Calendar</a>
+        <a href="../survey/">Survey</a>
+        <a href="../results/">Results</a>
+        <a
+          href="https://github.com/ogtechnologiesco/stellar-pilots-community-call"
+          target="_blank"
+          rel="noopener"
+          >GitHub</a
+        >
+        <a href="https://www.ogtechnologies.co/" target="_blank" rel="noopener">Made by OG Technologies EU</a>
+      </nav>
+    </footer>
+
+    <script type="module" src="/src/profile.ts"></script>
+  </body>
+</html>

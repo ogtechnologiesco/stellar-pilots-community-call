@@ -28,6 +28,15 @@ interface ResponseDoc {
   createdAt: string;
 }
 
+interface ScheduleDoc {
+  timezone: string;
+  dates: string[];
+  cadence: string;
+  topics: string;
+  facilitate: string;
+  createdAt: string;
+}
+
 /* ---------- Key gate ---------- */
 
 const gate = document.getElementById("gate")!;
@@ -83,13 +92,17 @@ const weekdayIdx = (y: number, mo: number, d: number) =>
 /* ---------- Data ---------- */
 
 let docs: ResponseDoc[] = [];
+let docs2: ScheduleDoc[] = [];
 let displayTz = viewerTz;
 
 async function load() {
   gateError.textContent = "";
   try {
-    const res = await fetch("/api/responses");
-    if (res.status === 401) {
+    const [res1, res2] = await Promise.all([
+      fetch("/api/responses"),
+      fetch("/api/schedule"),
+    ]);
+    if (res1.status === 401 || res2.status === 401) {
       gate.hidden = false;
       const u = await getSessionUser();
       gateError.textContent = u?.pilot === false
@@ -97,8 +110,9 @@ async function load() {
         : "";
       return;
     }
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    docs = await res.json();
+    if (!res1.ok) throw new Error(`HTTP ${res1.status}`);
+    docs = await res1.json();
+    docs2 = res2.ok ? await res2.json() : [];
     gate.hidden = true;
     content.hidden = false;
     render();
@@ -230,6 +244,103 @@ function esc(s: string) {
   return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
+/* ---------- Round 2: next-call dates & cadence ---------- */
+
+const CADENCE_ORDER = ["every two weeks", "every three weeks", "monthly"];
+
+function renderTally(
+  el: HTMLElement,
+  votes: Map<string, number>,
+  total: number,
+  order?: string[],
+) {
+  const entries = [...votes.entries()].sort((a, b) => {
+    if (order) {
+      const ia = order.indexOf(a[0]);
+      const ib = order.indexOf(b[0]);
+      if (ia !== ib) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    }
+    return b[1] - a[1];
+  });
+  const max = Math.max(1, ...votes.values());
+  el.innerHTML = entries
+    .map(
+      ([label, n]) => `<div class="tally__row">
+        <span class="tally__label">${esc(label)}</span>
+        <span class="tally__bar"><i style="width:${Math.round((n / max) * 100)}%"></i></span>
+        <span class="tally__n">${n}/${total}</span>
+      </div>`,
+    )
+    .join("");
+}
+
+const dateLabel = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+
+function renderSchedule() {
+  document.getElementById("schedule-count")!.textContent =
+    `${docs2.length} response${docs2.length === 1 ? "" : "s"}`;
+
+  const dateVotes = new Map<string, number>();
+  const cadenceVotes = new Map<string, number>();
+  for (const doc of docs2) {
+    for (const iso of doc.dates ?? []) {
+      dateVotes.set(iso, (dateVotes.get(iso) ?? 0) + 1);
+    }
+    if (doc.cadence) {
+      cadenceVotes.set(doc.cadence, (cadenceVotes.get(doc.cadence) ?? 0) + 1);
+    }
+  }
+
+  const dateTally = new Map(
+    [...dateVotes.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([iso, n]) => [dateLabel(iso), n] as [string, number]),
+  );
+
+  renderTally(document.getElementById("tally-dates")!, dateTally, docs2.length);
+  renderTally(
+    document.getElementById("tally-cadence")!,
+    cadenceVotes,
+    docs2.length,
+    CADENCE_ORDER,
+  );
+
+  const list = document.getElementById("resp2-list")!;
+  list.innerHTML = "";
+  docs2.forEach((doc, i) => {
+    const card = document.createElement("article");
+    card.className = "resp";
+    const date = new Date(doc.createdAt).toLocaleString(undefined, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+    const picked = (doc.dates ?? [])
+      .slice()
+      .sort()
+      .map(dateLabel)
+      .join(", ");
+    card.innerHTML = `
+      <div class="resp__head">
+        <span class="resp__handle">Pilot response #${docs2.length - i}</span>
+        <span class="resp__meta">${esc(doc.timezone || "—")} · ${date}</span>
+      </div>
+      <div class="resp__grid">
+        <span>Dates</span><b>${esc(picked || "—")}</b>
+        <span>Cadence</span><b>${esc(doc.cadence)}</b>
+        <span>Facilitate</span><b>${esc(doc.facilitate)}</b>
+        ${doc.topics ? `<span>Topics</span><b>${esc(doc.topics)}</b>` : ""}
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
 /* ---------- Render + controls ---------- */
 
 function render() {
@@ -244,6 +355,7 @@ function render() {
 
   renderHeat();
   renderList();
+  renderSchedule();
 }
 
 document.getElementById("tz-local")!.addEventListener("click", () => {

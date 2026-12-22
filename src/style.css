@@ -794,6 +794,53 @@ body {
   color: var(--gold);
 }
 
+.cal__add {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.cal__add a {
+  font-family: var(--mono-font);
+  font-size: 0.75rem;
+  color: var(--ink-dim);
+}
+
+.cal__add a:hover {
+  color: var(--gold);
+}
+
+/* ---------- Profile ---------- */
+
+.profile {
+  max-width: 560px;
+}
+
+.profile__who {
+  margin-bottom: 1.5rem;
+}
+
+.profile__meta {
+  margin-bottom: 2.5rem;
+}
+
+.profile__addr {
+  font-family: var(--mono-font);
+  font-size: 0.78rem;
+  word-break: break-all;
+}
+
+.profile__row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+.profile__row .field__input {
+  flex: 1;
+}
+
 /* ---------- Footer ---------- */
 
 .footer {
@@ -849,14 +896,70 @@ body {
 }
 
 .auth-chip {
+  position: relative;
+  display: inline-flex;
+}
+
+.auth-chip__toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
   font-family: var(--mono-font);
   font-size: 0.85rem;
+  color: var(--ink);
   padding: 0.45rem 0.85rem;
   border: 2px solid var(--border);
   background: var(--surface);
+  cursor: pointer;
+}
+
+.auth-chip__toggle:hover,
+.auth-chip--open .auth-chip__toggle {
+  border-color: var(--gold);
+}
+
+.auth-chip__caret {
+  font-size: 0.7rem;
+  color: var(--ink-dim);
+}
+
+.auth-chip--open .auth-chip__caret {
+  transform: rotate(180deg);
+  display: inline-block;
+}
+
+.auth-chip__menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 150px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  box-shadow: 4px 4px 0 var(--violet-deep);
+  z-index: 60;
+}
+
+.auth-chip--open .auth-chip__menu {
+  display: block;
+}
+
+.auth-chip__item {
+  display: block;
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  font-family: var(--mono-font);
+  font-size: 0.78rem;
+  color: var(--ink);
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.auth-chip__item:hover {
+  color: var(--gold);
 }
 
 .auth-chip img {
@@ -876,13 +979,7 @@ body {
 }
 
 .auth-chip__logout {
-  font-family: var(--mono-font);
-  font-size: 0.75rem;
   color: var(--ink-dim);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
 }
 
 .auth-chip__logout:hover {
@@ -894,7 +991,7 @@ body {
   align-items: center;
 }
 
-.nav-auth .auth-chip {
+.nav-auth .auth-chip__toggle {
   font-size: 0.78rem;
   padding: 0.3rem 0.6rem;
   white-space: nowrap;
