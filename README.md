@@ -16,7 +16,9 @@ and a dark/light theme toggle.
 | `/` | Landing page — what the call is and how it works |
 | `/survey/` | Next-call scheduling survey — candidate dates, cadence, topics. **Wallet sign-in required.** |
 | `/results/` | Round 1: availability heatmap from the kickoff scheduling. Round 2: date/cadence tallies + topics. Gated by wallet sign-in or a shared results key. |
-| `/calendar/` | Upcoming calls + add-to-calendar (.ics/Google) + links to agendas/minutes in `docs/`. **Wallet sign-in required.** |
+| `/calendar/` | Upcoming calls + add-to-calendar (.ics/Google) + links to agendas/minutes. **Wallet sign-in required.** |
+| `/agenda/` | Agenda list + one page per agenda (`/agenda/<slug>/`), rendered from `docs/agendas/` via the GitHub API. Public. |
+| `/minutes/` | Same for minutes (`/minutes/<slug>/`) from `docs/minutes/`. Public. |
 | `/profile/` | Membership card + reminder email field. **Wallet sign-in required.** |
 
 ## Stack
@@ -77,6 +79,8 @@ index.html            # landing
 survey/index.html     # survey page (clean URL /survey/)
 results/index.html    # results page (clean URL /results/)
 calendar/index.html   # calendar page (clean URL /calendar/)
+agenda/index.html     # agenda page (clean URL /agenda/, renders docs/agendas from GitHub)
+minutes/index.html    # minutes page (clean URL /minutes/, renders docs/minutes from GitHub)
 docs/                 # call agendas + minutes
 src/                  # client TS + CSS
 src/server/           # shared server helpers (session, discord API)

@@ -6,9 +6,14 @@ Guidance for coding agents working in this repo.
 
 Vite + TypeScript multi-page site for the Stellar Pilots Community Call:
 landing (`/`), Pilot-gated availability survey (`/survey/`), results
-dashboard (`/results/`), Pilot-gated calendar (`/calendar/`), and profile
-(`/profile/`). Call agendas and minutes live in `docs/` (linked from the
-calendar page). Netlify Functions provide `/api/*` backed by MongoDB
+dashboard (`/results/`), Pilot-gated calendar (`/calendar/`), doc viewers
+(`/agenda/`, `/minutes/`), and profile (`/profile/`). Call agendas and
+minutes live in `docs/` — `src/docs.ts` lists the folder via the GitHub
+contents API and renders each `*.md` (except `README.md`) with `marked`,
+newest first. Each doc gets its own page (`/agenda/<slug>/`,
+`/minutes/<slug>/`) via `netlify.toml` rewrites; the slug is the filename
+stem, or just its trailing `YYYY-MM-DD` for prefixed filenames like
+`stellar_pilots_call_minutes_2026-12-21.md`. Netlify Functions provide `/api/*` backed by MongoDB
 Atlas; sign-in is Stellar wallet-based with on-chain Stroopies verification.
 
 ## Commands

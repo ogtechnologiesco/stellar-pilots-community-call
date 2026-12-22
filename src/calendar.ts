@@ -17,8 +17,6 @@ window.addEventListener(
   { passive: true },
 );
 
-const DOCS =
-  "https://github.com/ogtechnologiesco/stellar-pilots-community-call/blob/main/docs";
 const DISCORD_URL =
   "https://discord.com/channels/897514728459468821/1144254446629572629";
 const DURATION_MIN = 45;
@@ -123,8 +121,8 @@ function renderMeetings() {
       timeZoneName: "short",
     });
     const doc = past
-      ? `<a href="${DOCS}/minutes/${m.iso.slice(0, 10)}.md" target="_blank" rel="noopener">minutes →</a>`
-      : `<a href="${DOCS}/agendas/${m.iso.slice(0, 10)}.md" target="_blank" rel="noopener">agenda →</a>`;
+      ? `<a href="/minutes/${m.iso.slice(0, 10)}/">minutes →</a>`
+      : `<a href="/agenda/${m.iso.slice(0, 10)}/">agenda →</a>`;
     return `<article class="${cls}">
       <p class="cal__tag">${isNext ? "next · " : ""}${m.tag}</p>
       <p class="cal__dow">${dow}</p>

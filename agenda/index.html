@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Call agendas for the Stellar Pilots Community Call — pulled from the repo's docs folder."
+    />
+    <title>Agendas — Pilots Community Call</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/survey.css" />
+    <script>
+      (function () {
+        var t =
+          localStorage.getItem("theme") ||
+          (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="nav" id="nav">
+      <a class="nav__logo" href="../" aria-label="Pilots Community Call home">
+        <span class="nav__logo-mark" aria-hidden="true"></span>
+        <span class="nav__logo-text">PILOTS<em>//</em>CALL</span>
+      </a>
+      <nav class="nav__links" id="nav-links" aria-label="Primary">
+        <a href="../#why">Why</a>
+        <a href="../#how">How it works</a>
+        <a href="../calendar/">Calendar</a>
+        <a href="../minutes/">Minutes</a>
+        <a href="../#join">Join</a>
+        <a href="../#faq">FAQ</a>
+      </nav>
+      <div class="nav__actions">
+        <button
+          class="nav-toggle"
+          id="nav-toggle"
+          type="button"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="nav-links"
+        >
+          <span aria-hidden="true"></span>
+        </button>
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle color theme"
+        >
+          <span class="theme-toggle__icon" aria-hidden="true"></span>
+        </button>
+        <span class="nav-auth" id="nav-auth"></span>
+        <a class="btn btn--pixel btn--sm" href="../survey/">Take the survey</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="section survey-hero">
+        <p class="section__eyebrow">// Agendas</p>
+        <h1 class="section__title">What we talk about.</h1>
+        <p class="section__body">
+          Pulled straight from the repo&rsquo;s
+          <a
+            href="https://github.com/ogtechnologiesco/stellar-pilots-community-call/tree/main/docs/agendas"
+            target="_blank"
+            rel="noopener"
+            ><code>docs/agendas</code> folder</a
+          >
+          — the agenda goes up before each call. To add a topic, commit to the
+          agenda file. Past calls live under
+          <a href="../minutes/">minutes</a>.
+        </p>
+      </section>
+
+      <section class="section">
+        <div class="doc-list" id="doc-root">
+          <p class="field__hint">Loading…</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p class="footer__pixel">MADE BY PILOTS, FOR PILOTS</p>
+      <nav class="footer__links" aria-label="Footer">
+        <a
+          href="https://stellar.gitbook.io/scf-handbook"
+          target="_blank"
+          rel="noopener"
+          >SCF Handbook</a
+        >
+        <a href="https://stroopies.org/" target="_blank" rel="noopener">Participants</a>
+        <a href="../">Back to site</a>
+        <a href="../calendar/">Calendar</a>
+        <a href="../minutes/">Minutes</a>
+        <a href="../survey/">Survey</a>
+        <a href="../results/">Results</a>
+        <a
+          href="https://github.com/ogtechnologiesco/stellar-pilots-community-call"
+          target="_blank"
+          rel="noopener"
+          >GitHub</a
+        >
+        <a href="https://www.ogtechnologies.co/" target="_blank" rel="noopener">Made by OG Technologies EU</a>
+      </nav>
+    </footer>
+
+    <script type="module" src="/src/agenda.ts"></script>
+  </body>
+</html>
