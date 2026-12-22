@@ -121,6 +121,30 @@
   padding: 1.25rem 1.4rem;
 }
 
+.resp--link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.resp--link:hover,
+.resp--link:focus-visible {
+  border-color: var(--gold);
+}
+
+.resp__open {
+  margin: 0.85rem 0 0;
+  font-family: var(--mono-font);
+  font-size: 0.72rem;
+  color: var(--cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.resp--link:hover .resp__open {
+  color: var(--gold);
+}
+
 .resp__head {
   display: flex;
   flex-wrap: wrap;
@@ -155,4 +179,22 @@
 
 .resp__grid b {
   font-weight: 500;
+}
+
+.detail__heat-hint {
+  margin-top: 1.25rem;
+}
+
+.detail__dates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.detail__dates li {
+  font-family: var(--mono-font);
+  font-size: 0.85rem;
+  color: var(--ink-dim);
+  padding: 0.4rem 0;
+  border-bottom: 1px dashed var(--border);
 }

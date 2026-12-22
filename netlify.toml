@@ -28,6 +28,12 @@
   force = true
 
 [[redirects]]
+  from = "/results/*"
+  to = "/results/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/auth/me"
   to = "/.netlify/functions/auth-me"
   status = 200

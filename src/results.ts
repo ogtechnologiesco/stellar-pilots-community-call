@@ -18,6 +18,7 @@ const HOURS = 24;
 const viewerTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 interface ResponseDoc {
+  _id: string;
   timezone: string;
   availability: string[];
   cadence: string;
@@ -29,6 +30,7 @@ interface ResponseDoc {
 }
 
 interface ScheduleDoc {
+  _id: string;
   timezone: string;
   dates: string[];
   cadence: string;
@@ -126,11 +128,11 @@ async function load() {
 
 const heatGrid = document.getElementById("heat-grid")!;
 
-function buildHeat() {
+function buildHeat(list: ResponseDoc[]) {
   // cell key "d-h" (in displayTz) -> pilots available
   const heat = new Map<string, number>();
 
-  for (const doc of docs) {
+  for (const doc of list) {
     const tz = doc.timezone || "UTC";
     const base = partsInTz(+new Date(doc.createdAt), tz);
     const baseWd = weekdayIdx(base.y, base.mo, base.d);
@@ -156,24 +158,23 @@ function buildHeat() {
   return heat;
 }
 
-function renderHeat() {
-  const heat = buildHeat();
+function paintHeat(el: HTMLElement, heat: Map<string, number>, total: number) {
   const max = Math.max(1, ...heat.values());
-  heatGrid.innerHTML = "";
+  el.innerHTML = "";
 
-  heatGrid.appendChild(document.createElement("div"));
+  el.appendChild(document.createElement("div"));
   for (const day of DAYS) {
     const head = document.createElement("div");
     head.className = "avail__head";
     head.textContent = day;
-    heatGrid.appendChild(head);
+    el.appendChild(head);
   }
 
   for (let h = 0; h < HOURS; h++) {
     const label = document.createElement("div");
     label.className = "avail__label";
     label.textContent = `${String(h).padStart(2, "0")}:00`;
-    heatGrid.appendChild(label);
+    el.appendChild(label);
 
     for (let d = 0; d < DAYS.length; d++) {
       const cell = document.createElement("div");
@@ -181,11 +182,16 @@ function renderHeat() {
       const n = heat.get(`${d}-${h}`) ?? 0;
       if (n) {
         cell.style.setProperty("--p", String(Math.round((n / max) * 100)));
-        cell.title = `${n}/${docs.length} pilots`;
+        cell.title = `${n}/${total} pilots`;
       }
-      heatGrid.appendChild(cell);
+      el.appendChild(cell);
     }
   }
+}
+
+function renderHeat() {
+  const heat = buildHeat(docs);
+  paintHeat(heatGrid, heat, docs.length);
 
   document.getElementById("heat-tz-label")!.textContent =
     `Times shown in ${displayTz}`;
@@ -217,8 +223,9 @@ function renderList() {
   const list = document.getElementById("resp-list")!;
   list.innerHTML = "";
   docs.forEach((doc, i) => {
-    const card = document.createElement("article");
-    card.className = "resp";
+    const card = document.createElement("a");
+    card.className = "resp resp--link";
+    card.href = `/results/${doc._id}/`;
     const date = new Date(doc.createdAt).toLocaleString(undefined, {
       dateStyle: "medium",
       timeStyle: "short",
@@ -235,6 +242,7 @@ function renderList() {
         <span>Facilitate</span><b>${esc(doc.facilitate)}</b>
         ${doc.topics ? `<span>Topics</span><b>${esc(doc.topics)}</b>` : ""}
       </div>
+      <p class="resp__open">open →</p>
     `;
     list.appendChild(card);
   });
@@ -314,8 +322,9 @@ function renderSchedule() {
   const list = document.getElementById("resp2-list")!;
   list.innerHTML = "";
   docs2.forEach((doc, i) => {
-    const card = document.createElement("article");
-    card.className = "resp";
+    const card = document.createElement("a");
+    card.className = "resp resp--link";
+    card.href = `/results/${doc._id}/`;
     const date = new Date(doc.createdAt).toLocaleString(undefined, {
       dateStyle: "medium",
       timeStyle: "short",
@@ -336,14 +345,119 @@ function renderSchedule() {
         <span>Facilitate</span><b>${esc(doc.facilitate)}</b>
         ${doc.topics ? `<span>Topics</span><b>${esc(doc.topics)}</b>` : ""}
       </div>
+      <p class="resp__open">open →</p>
     `;
     list.appendChild(card);
   });
 }
 
+/* ---------- Per-response detail page (/results/<id>/) ---------- */
+
+const routeSlug = () => {
+  const m = location.pathname.match(/^\/results\/([^/]+?)\/?$/);
+  return m ? decodeURIComponent(m[1]) : null;
+};
+
+const indexView = document.getElementById("index-view")!;
+const detailView = document.getElementById("detail-view")!;
+
+const localTime = (iso: string) =>
+  new Date(iso).toLocaleString(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  });
+
+function renderDetail(slug: string) {
+  const i1 = docs.findIndex((d) => d._id === slug);
+  const i2 = docs2.findIndex((d) => d._id === slug);
+
+  if (i1 < 0 && i2 < 0) {
+    document.title = "Results · Stellar Pilots Community Call";
+    detailView.innerHTML = `<p class="field__hint">Response not found — see
+      <a href="/results/">all results</a>.</p>`;
+    return;
+  }
+
+  const submitted = (iso: string) =>
+    new Date(iso).toLocaleString(undefined, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+
+  if (i1 >= 0) {
+    const doc = docs[i1];
+    document.title = `Pilot response #${docs.length - i1} · Results`;
+    detailView.innerHTML = `<article class="doc">
+      <header class="doc__head">
+        <div>
+          <p class="doc__meta">Round 1 · kickoff scheduling</p>
+          <h3 class="doc__title">Pilot response #${docs.length - i1}</h3>
+        </div>
+        <span class="doc__meta">${esc(doc.timezone || "—")} · ${submitted(doc.createdAt)}</span>
+      </header>
+      <div class="doc__body">
+        <div class="resp__grid">
+          <span>Cadence</span><b>${esc(doc.cadence)}</b>
+          <span>Duration</span><b>${esc(doc.duration)}</b>
+          <span>Format</span><b>${esc(doc.format)}</b>
+          <span>Facilitate</span><b>${esc(doc.facilitate)}</b>
+          ${doc.topics ? `<span>Topics</span><b>${esc(doc.topics)}</b>` : ""}
+        </div>
+        <p class="field__hint detail__heat-hint">Their painted hours — times in ${displayTz}:</p>
+        <div class="avail" id="detail-heat"></div>
+      </div>
+      <p class="doc__back"><a href="/results/">← all results</a></p>
+    </article>`;
+    paintHeat(
+      document.getElementById("detail-heat")!,
+      buildHeat([doc]),
+      1,
+    );
+    return;
+  }
+
+  const doc = docs2[i2];
+  document.title = `Pilot response #${docs2.length - i2} · Results`;
+  const picked = (doc.dates ?? [])
+    .slice()
+    .sort()
+    .map((iso) => `<li>${esc(dateLabel(iso))} · ${esc(localTime(iso))} your time</li>`)
+    .join("");
+  detailView.innerHTML = `<article class="doc">
+    <header class="doc__head">
+      <div>
+        <p class="doc__meta">Round 2 · next calls</p>
+        <h3 class="doc__title">Pilot response #${docs2.length - i2}</h3>
+      </div>
+      <span class="doc__meta">${esc(doc.timezone || "—")} · ${submitted(doc.createdAt)}</span>
+    </header>
+    <div class="doc__body">
+      <div class="resp__grid">
+        <span>Cadence</span><b>${esc(doc.cadence)}</b>
+        <span>Facilitate</span><b>${esc(doc.facilitate)}</b>
+        ${doc.topics ? `<span>Topics</span><b>${esc(doc.topics)}</b>` : ""}
+      </div>
+      <p class="field__hint detail__heat-hint">Dates they can make (all 14:00 UTC):</p>
+      <ul class="detail__dates">${picked || "<li>none selected</li>"}</ul>
+    </div>
+    <p class="doc__back"><a href="/results/">← all results</a></p>
+  </article>`;
+}
+
 /* ---------- Render + controls ---------- */
 
 function render() {
+  const slug = routeSlug();
+  if (slug) {
+    indexView.hidden = true;
+    detailView.hidden = false;
+    renderDetail(slug);
+    return;
+  }
+  indexView.hidden = false;
+  detailView.hidden = true;
+
   document.getElementById("results-count")!.textContent =
     `${docs.length} response${docs.length === 1 ? "" : "s"}`;
   document.getElementById("tz-local")!.textContent = `Your timezone (${viewerTz})`;

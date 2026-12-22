@@ -49,7 +49,6 @@ export default async (req: Request, _context: Context) => {
           {},
           {
             projection: {
-              _id: 0,
               handle: 0,
               member_id: 0,
               summary: 0,

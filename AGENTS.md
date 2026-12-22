@@ -13,7 +13,11 @@ contents API and renders each `*.md` (except `README.md`) with `marked`,
 newest first. Each doc gets its own page (`/agenda/<slug>/`,
 `/minutes/<slug>/`) via `netlify.toml` rewrites; the slug is the filename
 stem, or just its trailing `YYYY-MM-DD` for prefixed filenames like
-`stellar_pilots_call_minutes_2026-12-21.md`. Netlify Functions provide `/api/*` backed by MongoDB
+`stellar_pilots_call_minutes_2026-12-21.md`. Survey responses follow the
+same pattern: each gets `/results/<id>/` (Mongo `_id`) via a forced
+`netlify.toml` rewrite; `src/results.ts` dispatches index-vs-detail on the
+pathname, and round-1 details render that Pilot's painted availability
+grid. Netlify Functions provide `/api/*` backed by MongoDB
 Atlas; sign-in is Stellar wallet-based with on-chain Stroopies verification.
 
 ## Commands
@@ -33,7 +37,10 @@ Always verify changes with `npm run build` — it runs `tsc` over `src/` **and**
 
 - **Clean URLs via directory indexes.** Pages are `page/index.html` served at
   `/page`. When adding a page: create the directory, add a `rollupOptions`
-  input in `vite.config.ts`, and use `../` links back to root.
+  input in `vite.config.ts`, and use `../` links back to root. Pages behind
+  a `*` rewrite (`/agenda/<slug>/`, `/minutes/<slug>/`, `/results/<id>/`)
+  must use root-absolute links (`/calendar/` not `../calendar/`) — the same
+  HTML is served at different depths, so relative links break.
 - **CSS goes in `<link>` tags, not TS imports.** Importing CSS from modules
   causes a flash of unstyled content in dev. Each HTML head links
   `/src/*.css` explicitly.

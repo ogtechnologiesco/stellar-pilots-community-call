@@ -14,7 +14,15 @@
     <link
       href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/survey.css" />
     <link rel="stylesheet" href="/src/results.css" />
@@ -29,18 +37,18 @@
   </head>
   <body>
     <header class="nav" id="nav">
-      <a class="nav__logo" href="../" aria-label="Pilots Community Call home">
+      <a class="nav__logo" href="/" aria-label="Pilots Community Call home">
         <span class="nav__logo-mark" aria-hidden="true"></span>
         <span class="nav__logo-text">PILOTS<em>//</em>CALL</span>
       </a>
       <nav class="nav__links" id="nav-links" aria-label="Primary">
-        <a href="../#why">Why</a>
-        <a href="../#how">How it works</a>
-        <a href="../calendar/">Calendar</a>
-        <a href="../agenda/">Agenda</a>
-        <a href="../minutes/">Minutes</a>
-        <a href="../#join">Join</a>
-        <a href="../#faq">FAQ</a>
+        <a href="/#why">Why</a>
+        <a href="/#how">How it works</a>
+        <a href="/calendar/">Calendar</a>
+        <a href="/agenda/">Agenda</a>
+        <a href="/minutes/">Minutes</a>
+        <a href="/#join">Join</a>
+        <a href="/#faq">FAQ</a>
       </nav>
       <div class="nav__actions">
         <button
@@ -62,7 +70,7 @@
           <span class="theme-toggle__icon" aria-hidden="true"></span>
         </button>
         <span class="nav-auth" id="nav-auth"></span>
-        <a class="btn btn--pixel btn--sm" href="../survey/">Take the survey</a>
+        <a class="btn btn--pixel btn--sm" href="/survey/">Take the survey</a>
       </div>
     </header>
 
@@ -87,6 +95,7 @@
       </section>
 
       <section class="section" id="content" hidden>
+        <div id="index-view">
         <div class="results-toolbar">
           <p class="results-count" id="results-count"></p>
           <div class="grid-controls">
@@ -114,16 +123,20 @@
         <div class="tally" id="tally-cadence"></div>
 
         <div class="resp-list" id="resp2-list"></div>
+        </div>
+        <div class="doc-list" id="detail-view" hidden>
+          <p class="field__hint">Loading…</p>
+        </div>
       </section>
     </main>
 
     <footer class="footer">
       <p class="footer__pixel">MADE BY PILOTS, FOR PILOTS</p>
       <nav class="footer__links" aria-label="Footer">
-        <a href="../">Back to site</a>
-        <a href="../calendar/">Calendar</a>
-        <a href="../agenda/">Agenda</a>
-        <a href="../minutes/">Minutes</a>
+        <a href="/">Back to site</a>
+        <a href="/calendar/">Calendar</a>
+        <a href="/agenda/">Agenda</a>
+        <a href="/minutes/">Minutes</a>
         <a href="https://stroopies.org/" target="_blank" rel="noopener">Participants</a>
         <a
           href="https://github.com/ogtechnologiesco/stellar-pilots-community-call"
